@@ -4,7 +4,7 @@ import { Newspaper, Bookmark, Sun, Moon, LayoutGrid, LayoutList, Menu, X, Globe,
 import { PWAInstallButton } from '../utility/pwaInstall';
 import CompactClock from '../utility/clock';
 import Breadcrumbs, { BreadcrumbItem } from '../utility/breadcrumbs';
-import { newsSources } from '../data/newsSources';
+import { readableNewsSources } from '../data/newsSources';
 import { useRouter } from 'next/router';
 import { useTheme } from '@/lib/context/ThemeContext';
 import { useBookmarks } from '@/lib/context/BookmarkContext';
@@ -41,21 +41,13 @@ export default function Header({
     <>
       <ReadingProgressBar progress={readingProgress} />
       <header className="w-full border-b border-stone-200 dark:border-stone-800 bg-white/90 dark:bg-stone-900/90 backdrop-blur-md sticky top-0 z-40 transition-colors">
-        <div className="flex items-center justify-between gap-3 px-4 sm:px-8 md:px-12 py-3">
+        <div className="flex items-center justify-between gap-3 px-4 sm:px-8 md:px-12 py-2.5 sm:py-3">
           {/* Zone 1: Brand Wordmark, Clock & Desktop Breadcrumbs */}
           <div className="flex items-center gap-3 sm:gap-4 overflow-hidden">
-            <Link href="/" className="shrink-0 group">
-              <div className="flex flex-col">
-                <div className="flex items-center gap-2 text-lg sm:text-xl font-serif font-bold tracking-tight text-stone-900 dark:text-stone-100">
-                  <Newspaper className="w-6 h-6 text-red-600 group-hover:rotate-12 transition-transform" />
-                  <div className="flex items-baseline gap-1">
-                    <span>NewsPulse</span>
-                    <span className="text-[10px] font-sans font-black text-red-600 dark:text-red-500 bg-red-50 dark:bg-red-950/30 px-1.5 py-0.5 rounded uppercase tracking-tighter border border-red-100 dark:border-red-900/50">v1</span>
-                  </div>
-                </div>
-                <div className="mt-1 flex sm:hidden">
-                   <CompactClock />
-                </div>
+            <Link href="/" className="shrink-0 group whitespace-nowrap">
+              <div className="flex items-center gap-2 text-lg sm:text-xl font-serif font-bold tracking-tight text-stone-900 dark:text-stone-100">
+                <Newspaper className="w-5 h-5 sm:w-6 sm:h-6 text-red-600 group-hover:rotate-12 transition-transform" />
+                <span>NewsPulse</span>
               </div>
             </Link>
 
@@ -275,7 +267,7 @@ export default function Header({
             <div className="p-4">
               <div className="text-xs font-bold uppercase tracking-wider text-stone-400 mb-3">Quick News Feeds</div>
               <div className="grid grid-cols-1 gap-2">
-                {newsSources.map((source) => (
+                {readableNewsSources.map((source) => (
                   <button
                     key={source.id}
                     onClick={() => {
@@ -288,7 +280,7 @@ export default function Header({
                       <div className="text-xs font-bold text-stone-900 dark:text-stone-100">{source.kannadaName}</div>
                       <div className="text-[10px] text-stone-500 font-medium">{source.name}</div>
                     </div>
-                    <span className="px-2 py-0.5 text-[9px] font-bold uppercase rounded bg-stone-200 dark:bg-stone-800 text-stone-600 dark:text-stone-400">
+                    <span className="text-[11px] font-medium text-stone-500 dark:text-stone-400 shrink-0 ml-2">
                       {source.category}
                     </span>
                   </button>

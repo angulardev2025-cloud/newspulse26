@@ -83,12 +83,17 @@ export default function ApiHealthPage() {
   const currentIndexRef = useRef(currentIndex);
   currentIndexRef.current = currentIndex;
 
+  const buildProxyUrl = useCallback((endpoint: string) => {
+    if (!endpoint || endpoint.startsWith('/')) return endpoint;
+    return `https://api.allorigins.win/raw?url=${encodeURIComponent(endpoint)}`;
+  }, []);
+
   // Initialize test result records
   useEffect(() => {
     setMounted(true);
     const initialMap: Record<string, ApiTestResult> = {};
     testableSources.forEach((source) => {
-      const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(source.endpoint)}`;
+      const proxyUrl = buildProxyUrl(source.endpoint);
       initialMap[source.id] = {
         sourceId: source.id,
         sourceName: source.name,
@@ -100,12 +105,12 @@ export default function ApiHealthPage() {
       };
     });
     setTestResults(initialMap);
-  }, [testableSources]);
+  }, [testableSources, buildProxyUrl]);
 
   // Test single endpoint function
   const testSingleEndpoint = useCallback(async (source: NewsSource): Promise<ApiTestResult> => {
     const startTime = performance.now();
-    const proxyUrl = `https://api.allorigins.win/raw?url=${encodeURIComponent(source.endpoint)}`;
+    const proxyUrl = buildProxyUrl(source.endpoint);
     const nowIso = new Date().toISOString();
 
     try {
@@ -187,7 +192,7 @@ export default function ApiHealthPage() {
         timestamp: nowIso,
       };
     }
-  }, []);
+  }, [buildProxyUrl]);
 
   // Sequential runner with 3-second gap
   const runSequentialTest = useCallback(async (startIndex = 0) => {
@@ -269,7 +274,7 @@ export default function ApiHealthPage() {
         sourceName: s.name,
         kannadaName: s.kannadaName,
         endpoint: s.endpoint,
-        proxyUrl: `https://api.allorigins.win/raw?url=${encodeURIComponent(s.endpoint)}`,
+        proxyUrl: buildProxyUrl(s.endpoint),
         category: s.category,
         status: 'idle',
       };

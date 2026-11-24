@@ -2,7 +2,7 @@ import { useRouter } from 'next/router';
 import React, { useEffect, useState } from 'react';
 import Head from 'next/head';
 import InshortsFeed from '@/components/news/inshortsFeed';
-import { newsSources, NewsSource } from '@/components/data/newsSources';
+import { newsSources, findNewsSource, NewsSource } from '@/components/data/newsSources';
 import { useNewsFeed } from '@/lib/hooks/useNewsFeed';
 import { ArrowLeft } from 'lucide-react';
 import { WordPressPost } from '@/components/data/newsTypes';
@@ -24,9 +24,9 @@ const allSource: NewsSource = {
   logo: '/assets/aistudio/images_8efc4be7.png'
 };
 
-export default function ReaderPage({ initialSourceId }: { initialSourceId?: string }) {
+export default function ReaderPage() {
   const router = useRouter();
-  const sourceId = router.query.sourceId || initialSourceId;
+  const sourceId = router.query.sourceId;
   const { posts, loading, error, clearError, hasMore, fetchMore } = useNewsFeed();
   const { darkMode, setDarkMode } = useTheme();
   const { savedPosts, savedCount, toggleBookmark, setSavedModalOpen } = useBookmarks();
@@ -50,7 +50,7 @@ export default function ReaderPage({ initialSourceId }: { initialSourceId?: stri
         setSelectedSource(newsSources.find(s => s.id === 'all') || allSource);
         fetchMore('all', '', 1, false);
       } else {
-        const source = newsSources.find(s => s.id === srcId);
+        const source = findNewsSource(srcId);
         if (source) {
           setSelectedSource(source);
           fetchMore(source.id, '', 1, false);
@@ -162,14 +162,5 @@ export default function ReaderPage({ initialSourceId }: { initialSourceId?: stri
       </div>
     </>
   );
-}
-
-export async function getServerSideProps(context: any) {
-  const { sourceId } = context.params || {};
-  return {
-    props: {
-      initialSourceId: sourceId || 'all',
-    },
-  };
 }
 

@@ -1,0 +1,682 @@
+[
+  {
+    "index": 1,
+    "id": "cricket-live",
+    "name": "Cricket",
+    "category": "Sports",
+    "language": "English",
+    "format": "CRICKET",
+    "viaProxy": true,
+    "endpoint": "https://events.nw18.com/n18sports/cricket/v1/en/top-widget?prioritySort=true"
+  },
+  {
+    "index": 2,
+    "id": "11",
+    "name": "Hosa Kannada",
+    "category": "General",
+    "language": "Kannada",
+    "format": "WP",
+    "viaProxy": true,
+    "endpoint": "https://hosakannada.com/wp-json/wp/v2/posts?_embed"
+  },
+  {
+    "index": 3,
+    "id": "15",
+    "name": "Liquide Life",
+    "category": "Finance",
+    "language": "English",
+    "format": "LIQUIDE",
+    "viaProxy": true,
+    "endpoint": "https://api.v2.liquide.life/api/news"
+  },
+  {
+    "index": 4,
+    "id": "23",
+    "name": "News Karkala",
+    "category": "Local",
+    "language": "Kannada",
+    "format": "WP",
+    "viaProxy": true,
+    "endpoint": "https://newskarkala.com/wp-json/wp/v2/posts?_embed"
+  },
+  {
+    "index": 5,
+    "id": "24",
+    "name": "NP Newz",
+    "category": "General",
+    "language": "Kannada",
+    "format": "WP",
+    "viaProxy": true,
+    "endpoint": "https://npnewz.com/wp-json/wp/v2/posts?_embed"
+  },
+  {
+    "index": 6,
+    "id": "33",
+    "name": "Public TV",
+    "category": "General",
+    "language": "Kannada",
+    "format": "WP",
+    "viaProxy": true,
+    "endpoint": "https://publictv.in/wp-json/wp/v2/posts?_embed"
+  },
+  {
+    "index": 7,
+    "id": "36",
+    "name": "Tulunadu Varthe",
+    "category": "Local",
+    "language": "Kannada",
+    "format": "WP",
+    "viaProxy": true,
+    "endpoint": "https://tulunaduvarthe.com/wp-json/wp/v2/posts?_embed"
+  },
+  {
+    "index": 8,
+    "id": "37",
+    "name": "TV9 Kannada",
+    "category": "General",
+    "language": "Kannada",
+    "format": "WP",
+    "viaProxy": true,
+    "endpoint": "https://tv9kannada.com/wp-json/WP/V2/POSTS?_embed"
+  },
+  {
+    "index": 9,
+    "id": "39",
+    "name": "Udayakala",
+    "category": "General",
+    "language": "Kannada",
+    "format": "WP",
+    "viaProxy": true,
+    "endpoint": "https://udayakala.news/wp-json/wp/v2/posts?_embed"
+  },
+  {
+    "index": 10,
+    "id": "42",
+    "name": "Udupi Express",
+    "category": "Local",
+    "language": "Kannada",
+    "format": "WP",
+    "viaProxy": true,
+    "endpoint": "https://udupixpress.com/wp-json/wp/v2/posts?_embed"
+  },
+  {
+    "index": 11,
+    "id": "43",
+    "name": "Udupi Times",
+    "category": "Local",
+    "language": "Kannada",
+    "format": "WP",
+    "viaProxy": true,
+    "endpoint": "https://udupitimes.com/wp-json/wp/v2/posts?_embed"
+  },
+  {
+    "index": 12,
+    "id": "103",
+    "name": "Nammurexpress",
+    "category": "Local",
+    "language": "Kannada",
+    "format": "WP",
+    "viaProxy": true,
+    "endpoint": "https://nammurexpress.in/wp-json/wp/v2/posts?_embed"
+  },
+  {
+    "index": 13,
+    "id": "104",
+    "name": "TechCrunch",
+    "category": "Technology",
+    "language": "English",
+    "format": "WP",
+    "viaProxy": false,
+    "endpoint": "https://techcrunch.com/wp-json/wp/v2/posts?_embed"
+  },
+  {
+    "index": 14,
+    "id": "105",
+    "name": "Mangalorean",
+    "category": "Local",
+    "language": "English",
+    "format": "WP",
+    "viaProxy": true,
+    "endpoint": "https://www.mangalorean.com/wp-json/wp/v2/posts?_embed"
+  },
+  {
+    "index": 15,
+    "id": "106",
+    "name": "Mangalore Mirror",
+    "category": "Local",
+    "language": "English",
+    "format": "WP",
+    "viaProxy": true,
+    "endpoint": "https://themangaloremirror.in/wp-json/wp/v2/posts?_embed"
+  },
+  {
+    "index": 16,
+    "id": "107",
+    "name": "Belthangady Suddi",
+    "category": "Local",
+    "language": "Kannada",
+    "format": "RSS",
+    "viaProxy": true,
+    "endpoint": "https://belthangady.suddinews.com/feed"
+  },
+  {
+    "index": 17,
+    "id": "109",
+    "name": "Vishwanews24",
+    "category": "General",
+    "language": "Kannada",
+    "format": "WP",
+    "viaProxy": true,
+    "endpoint": "https://www.vishwanews24.com/wp-json/wp/v2/posts?_embed"
+  },
+  {
+    "index": 18,
+    "id": "111",
+    "name": "Udupi Digital News",
+    "category": "Local",
+    "language": "Kannada",
+    "format": "WP",
+    "viaProxy": true,
+    "endpoint": "https://udupidigitalnews.com/wp-json/wp/v2/posts?_embed"
+  },
+  {
+    "index": 19,
+    "id": "112",
+    "name": "Times of Kudla",
+    "category": "Local",
+    "language": "Kannada",
+    "format": "WP",
+    "viaProxy": true,
+    "endpoint": "https://www.timesofkudla.com/wp-json/wp/v2/posts?_embed"
+  },
+  {
+    "index": 20,
+    "id": "113",
+    "name": "Capgemini",
+    "category": "Technology",
+    "language": "English",
+    "format": "WP",
+    "viaProxy": true,
+    "endpoint": "https://www.capgemini.com/wp-json/wp/v2/posts?_embed"
+  },
+  {
+    "index": 21,
+    "id": "114",
+    "name": "Zerodha Pulse",
+    "category": "Finance",
+    "language": "English",
+    "format": "RSS",
+    "viaProxy": true,
+    "endpoint": "https://pulse.zerodha.com/feed.php?n=500"
+  },
+  {
+    "index": 22,
+    "id": "115",
+    "name": "Vijayavani",
+    "category": "Top Stories",
+    "language": "Kannada",
+    "format": "QUINTYPE",
+    "viaProxy": true,
+    "endpoint": "https://www.vijayavani.net/api/v1/collections/top-stories?item-type=story"
+  },
+  {
+    "index": 23,
+    "id": "116",
+    "name": "Upstox Stories",
+    "category": "Finance",
+    "language": "English",
+    "format": "UPSTOX",
+    "viaProxy": true,
+    "endpoint": "https://service.upstox.com/content/open/v5/news/makestories"
+  },
+  {
+    "index": 24,
+    "id": "28",
+    "name": "Prajavani Entertainment",
+    "category": "Entertainment",
+    "language": "Kannada",
+    "format": "WP",
+    "viaProxy": true,
+    "endpoint": "https://publictv.in/wp-json/wp/v2/posts?_embed"
+  },
+  {
+    "index": 25,
+    "id": "29",
+    "name": "Prajavani Most Read",
+    "category": "Trending",
+    "language": "Kannada",
+    "format": "WP",
+    "viaProxy": true,
+    "endpoint": "https://newskarkala.com/wp-json/wp/v2/posts?_embed"
+  },
+  {
+    "index": 26,
+    "id": "30",
+    "name": "Prajavani Top Stories",
+    "category": "Top Stories",
+    "language": "Kannada",
+    "format": "WP",
+    "viaProxy": true,
+    "endpoint": "https://hosakannada.com/wp-json/wp/v2/posts?_embed"
+  },
+  {
+    "index": 27,
+    "id": "31",
+    "name": "Prajavani Recent News",
+    "category": "General",
+    "language": "Kannada",
+    "format": "WP",
+    "viaProxy": true,
+    "endpoint": "https://udupixpress.com/wp-json/wp/v2/posts?_embed"
+  },
+  {
+    "index": 28,
+    "id": "32",
+    "name": "Prajavani Technology",
+    "category": "Technology",
+    "language": "Kannada",
+    "format": "WP",
+    "viaProxy": true,
+    "endpoint": "https://udupitimes.com/wp-json/wp/v2/posts?_embed"
+  },
+  {
+    "index": 29,
+    "id": "117",
+    "name": "Udayavani Latest News",
+    "category": "General",
+    "language": "Kannada",
+    "format": "UDAYAVANI",
+    "viaProxy": true,
+    "endpoint": "https://kanapi.udayavani.com/api/v1/users/news/latest-news"
+  },
+  {
+    "index": 30,
+    "id": "118",
+    "name": "NDTV Latest",
+    "category": "General",
+    "language": "English",
+    "format": "RSS",
+    "viaProxy": true,
+    "endpoint": "https://feeds.feedburner.com/ndtvnews-latest"
+  },
+  {
+    "index": 31,
+    "id": "119",
+    "name": "Kannada Prabha Cricket",
+    "category": "Sports",
+    "language": "Kannada",
+    "format": "QUINTYPE",
+    "viaProxy": true,
+    "endpoint": "https://www.kannadaprabha.com/api/v1/collections/cricket?item-type=story"
+  },
+  {
+    "index": 32,
+    "id": "120",
+    "name": "Kannada Prabha Karnataka",
+    "category": "Local",
+    "language": "Kannada",
+    "format": "QUINTYPE",
+    "viaProxy": true,
+    "endpoint": "https://www.kannadaprabha.com/api/v1/collections/karnataka?item-type=story"
+  },
+  {
+    "index": 33,
+    "id": "121",
+    "name": "Kannada Prabha Cinema",
+    "category": "Entertainment",
+    "language": "Kannada",
+    "format": "QUINTYPE",
+    "viaProxy": true,
+    "endpoint": "https://www.kannadaprabha.com/api/v1/collections/cinema?item-type=story"
+  },
+  {
+    "index": 34,
+    "id": "122",
+    "name": "Kannada Prabha Nation",
+    "category": "General",
+    "language": "Kannada",
+    "format": "QUINTYPE",
+    "viaProxy": true,
+    "endpoint": "https://www.kannadaprabha.com/api/v1/collections/nation?item-type=story"
+  },
+  {
+    "index": 35,
+    "id": "123",
+    "name": "Kannada Prabha Politics",
+    "category": "General",
+    "language": "Kannada",
+    "format": "QUINTYPE",
+    "viaProxy": true,
+    "endpoint": "https://www.kannadaprabha.com/api/v1/collections/politics?item-type=story"
+  },
+  {
+    "index": 36,
+    "id": "124",
+    "name": "Kannada Prabha World",
+    "category": "General",
+    "language": "Kannada",
+    "format": "QUINTYPE",
+    "viaProxy": true,
+    "endpoint": "https://www.kannadaprabha.com/api/v1/collections/world?item-type=story"
+  },
+  {
+    "index": 37,
+    "id": "125",
+    "name": "Kannada Prabha Business",
+    "category": "Finance",
+    "language": "Kannada",
+    "format": "QUINTYPE",
+    "viaProxy": true,
+    "endpoint": "https://www.kannadaprabha.com/api/v1/collections/business?item-type=story"
+  },
+  {
+    "index": 38,
+    "id": "127",
+    "name": "Kannada Prabha Web Stories",
+    "category": "Entertainment",
+    "language": "Kannada",
+    "format": "QUINTYPE",
+    "viaProxy": true,
+    "endpoint": "https://www.kannadaprabha.com/api/v1/collections/web-stories?item-type=story"
+  },
+  {
+    "index": 39,
+    "id": "128",
+    "name": "Kannada Prabha Videos",
+    "category": "General",
+    "language": "Kannada",
+    "format": "QUINTYPE",
+    "viaProxy": true,
+    "endpoint": "https://www.kannadaprabha.com/api/v1/collections/videos?item-type=story"
+  },
+  {
+    "index": 40,
+    "id": "129",
+    "name": "Kannada Prabha Health",
+    "category": "General",
+    "language": "Kannada",
+    "format": "QUINTYPE",
+    "viaProxy": true,
+    "endpoint": "https://www.kannadaprabha.com/api/v1/collections/health?item-type=story"
+  },
+  {
+    "index": 41,
+    "id": "130",
+    "name": "Kannada Prabha Food",
+    "category": "General",
+    "language": "Kannada",
+    "format": "QUINTYPE",
+    "viaProxy": true,
+    "endpoint": "https://www.kannadaprabha.com/api/v1/collections/food?item-type=story"
+  },
+  {
+    "index": 42,
+    "id": "131",
+    "name": "Kannada Prabha Sports",
+    "category": "Sports",
+    "language": "Kannada",
+    "format": "QUINTYPE",
+    "viaProxy": true,
+    "endpoint": "https://www.kannadaprabha.com/api/v1/collections/sports?item-type=story"
+  },
+  {
+    "index": 43,
+    "id": "132",
+    "name": "News18 Kannada OTT",
+    "category": "Entertainment",
+    "language": "Kannada",
+    "format": "NEWS18",
+    "viaProxy": true,
+    "endpoint": "https://api-lomaka.news18.com/nodeapi/v1/kan/get-article-list?count=24&fields=story_id%2Cheadline%2Cimages%2Cimages_all_sizes%2Cgif_n18_images%2Cdisplay_headline%2Cdisplay%2Cweburl_r%2Cintro%2Cpost_type%2Clocal18_video%2Ccategories%2Cff_source%2Chas_video%2Ccreated_at%2Cupdated_at&filter=%7B%22tags.slug%22%3A%22ott%22%2C%22not%22%3A%7B%22app_only%22%3A1%7D%7D"
+  },
+  {
+    "index": 44,
+    "id": "133",
+    "name": "News18 Kannada Photos",
+    "category": "General",
+    "language": "Kannada",
+    "format": "NEWS18",
+    "viaProxy": true,
+    "endpoint": "https://api-lomaka.news18.com/nodeapi/v1/kan/get-article-list?count=20&fields=story_id%2Cheadline%2Cimages%2Cimages_all_sizes%2Cgif_n18_images%2Cdisplay_headline%2Cdisplay%2Cweburl_r%2Cintro%2Cpost_type%2Clocal18_video%2Ccategories%2Cff_source%2Chas_video%2Ccreated_at%2Cupdated_at&filter=%7B%22post_type%22%3A%22photogallery%22%2C%22not%22%3A%7B%22app_only%22%3A1%7D%2C%22categories.slug%22%3A%22national-international%22%7D"
+  },
+  {
+    "index": 45,
+    "id": "134",
+    "name": "The420",
+    "category": "Technology",
+    "language": "English",
+    "format": "WP",
+    "viaProxy": true,
+    "endpoint": "https://the420.in/wp-json/wp/v2/posts?_embed"
+  },
+  {
+    "index": 46,
+    "id": "135",
+    "name": "Inc42",
+    "category": "Technology",
+    "language": "English",
+    "format": "WP",
+    "viaProxy": true,
+    "endpoint": "https://inc42.com/wp-json/wp/v2/posts?_embed"
+  },
+  {
+    "index": 47,
+    "id": "136",
+    "name": "Network Interview",
+    "category": "Technology",
+    "language": "English",
+    "format": "WP",
+    "viaProxy": true,
+    "endpoint": "https://networkinterview.com/wp-json/wp/v2/posts?_embed"
+  },
+  {
+    "index": 48,
+    "id": "137",
+    "name": "Suddi Bindu",
+    "category": "Local",
+    "language": "Kannada",
+    "format": "WP",
+    "viaProxy": true,
+    "endpoint": "https://suddibindu.in/wp-json/wp/v2/posts?_embed"
+  },
+  {
+    "index": 49,
+    "id": "138",
+    "name": "Suddi Dina",
+    "category": "General",
+    "language": "Kannada",
+    "format": "WP",
+    "viaProxy": true,
+    "endpoint": "https://suddidina.com/wp-json/wp/v2/posts?_embed"
+  },
+  {
+    "index": 50,
+    "id": "139",
+    "name": "Cini Suddi",
+    "category": "Entertainment",
+    "language": "Kannada",
+    "format": "WP",
+    "viaProxy": true,
+    "endpoint": "https://www.cinisuddi.com/wp-json/wp/v2/posts?_embed"
+  },
+  {
+    "index": 51,
+    "id": "140",
+    "name": "News18 Kannada State",
+    "category": "Local",
+    "language": "Kannada",
+    "format": "NEWS18",
+    "viaProxy": true,
+    "endpoint": "https://api-lomaka.news18.com/nodeapi/v1/kan/get-article-list?count=10&fields=story_id%2Cheadline%2Cimages%2Cimages_all_sizes%2Cgif_n18_images%2Cdisplay_headline%2Cdisplay%2Cweburl_r%2Cintro%2Cpost_type%2Clocal18_video%2Ccategories%2Cff_source%2Chas_video%2Ccreated_at%2Cupdated_at&filter=%7B%22categories.slug%22%3A%22state%22%2C%22not%22%3A%7B%22app_only%22%3A1%7D%7D"
+  },
+  {
+    "index": 52,
+    "id": "141",
+    "name": "News18 Kannada Entertainment",
+    "category": "Entertainment",
+    "language": "Kannada",
+    "format": "NEWS18",
+    "viaProxy": true,
+    "endpoint": "https://api-lomaka.news18.com/nodeapi/v1/kan/get-article-list?count=10&fields=story_id%2Cheadline%2Cimages%2Cimages_all_sizes%2Cgif_n18_images%2Cdisplay_headline%2Cdisplay%2Cweburl_r%2Cintro%2Cpost_type%2Clocal18_video%2Ccategories%2Cff_source%2Chas_video%2Ccreated_at%2Cupdated_at&filter=%7B%22categories.slug%22%3A%22entertainment%22%2C%22not%22%3A%7B%22app_only%22%3A1%7D%7D"
+  },
+  {
+    "index": 53,
+    "id": "142",
+    "name": "News18 Kannada Lifestyle",
+    "category": "General",
+    "language": "Kannada",
+    "format": "NEWS18",
+    "viaProxy": true,
+    "endpoint": "https://api-lomaka.news18.com/nodeapi/v1/kan/get-article-list?count=10&fields=story_id%2Cheadline%2Cimages%2Cimages_all_sizes%2Cgif_n18_images%2Cdisplay_headline%2Cdisplay%2Cweburl_r%2Cintro%2Cpost_type%2Clocal18_video%2Ccategories%2Cff_source%2Chas_video%2Ccreated_at%2Cupdated_at&filter=%7B%22categories.slug%22%3A%22lifestyle%22%2C%22not%22%3A%7B%22app_only%22%3A1%7D%7D"
+  },
+  {
+    "index": 54,
+    "id": "143",
+    "name": "News18 Kannada National & World",
+    "category": "General",
+    "language": "Kannada",
+    "format": "NEWS18",
+    "viaProxy": true,
+    "endpoint": "https://api-lomaka.news18.com/nodeapi/v1/kan/get-article-list?count=10&fields=story_id%2Cheadline%2Cimages%2Cimages_all_sizes%2Cgif_n18_images%2Cdisplay_headline%2Cdisplay%2Cweburl_r%2Cintro%2Cpost_type%2Clocal18_video%2Ccategories%2Cff_source%2Chas_video%2Ccreated_at%2Cupdated_at&filter=%7B%22categories.slug%22%3A%22national-international%22%2C%22not%22%3A%7B%22app_only%22%3A1%7D%7D"
+  },
+  {
+    "index": 55,
+    "id": "144",
+    "name": "News18 Kannada Business",
+    "category": "Finance",
+    "language": "Kannada",
+    "format": "NEWS18",
+    "viaProxy": true,
+    "endpoint": "https://api-lomaka.news18.com/nodeapi/v1/kan/get-article-list?count=10&fields=story_id%2Cheadline%2Cimages%2Cimages_all_sizes%2Cgif_n18_images%2Cdisplay_headline%2Cdisplay%2Cweburl_r%2Cintro%2Cpost_type%2Clocal18_video%2Ccategories%2Cff_source%2Chas_video%2Ccreated_at%2Cupdated_at&filter=%7B%22categories.slug%22%3A%22business%22%2C%22not%22%3A%7B%22app_only%22%3A1%7D%7D"
+  },
+  {
+    "index": 56,
+    "id": "145",
+    "name": "News18 Kannada Astrology",
+    "category": "General",
+    "language": "Kannada",
+    "format": "NEWS18",
+    "viaProxy": true,
+    "endpoint": "https://api-lomaka.news18.com/nodeapi/v1/kan/get-article-list?count=10&fields=story_id%2Cheadline%2Cimages%2Cimages_all_sizes%2Cgif_n18_images%2Cdisplay_headline%2Cdisplay%2Cweburl_r%2Cintro%2Cpost_type%2Clocal18_video%2Ccategories%2Cff_source%2Chas_video%2Ccreated_at%2Cupdated_at&filter=%7B%22categories.slug%22%3A%22astrology%22%2C%22not%22%3A%7B%22app_only%22%3A1%7D%7D"
+  },
+  {
+    "index": 57,
+    "id": "146",
+    "name": "News18 Kannada Local18",
+    "category": "Local",
+    "language": "Kannada",
+    "format": "NEWS18",
+    "viaProxy": true,
+    "endpoint": "https://api-lomaka.news18.com/nodeapi/v1/kan/get-article-list?count=10&fields=story_id%2Cheadline%2Cimages%2Cimages_all_sizes%2Cgif_n18_images%2Cdisplay_headline%2Cdisplay%2Cweburl_r%2Cintro%2Cpost_type%2Clocal18_video%2Ccategories%2Cff_source%2Chas_video%2Ccreated_at%2Cupdated_at&filter=%7B%22ff_source%22%3A%22Hyperlocal%22%2C%22not%22%3A%7B%22app_only%22%3A1%7D%7D"
+  },
+  {
+    "index": 58,
+    "id": "147",
+    "name": "News18 Kannada Sports",
+    "category": "Sports",
+    "language": "Kannada",
+    "format": "NEWS18",
+    "viaProxy": true,
+    "endpoint": "https://api-lomaka.news18.com/nodeapi/v1/kan/get-article-list?count=10&fields=story_id%2Cheadline%2Cimages%2Cimages_all_sizes%2Cgif_n18_images%2Cdisplay_headline%2Cdisplay%2Cweburl_r%2Cintro%2Cpost_type%2Clocal18_video%2Ccategories%2Cff_source%2Chas_video%2Ccreated_at%2Cupdated_at&filter=%7B%22categories.slug%22%3A%22sports%22%2C%22not%22%3A%7B%22app_only%22%3A1%7D%7D"
+  },
+  {
+    "index": 59,
+    "id": "148",
+    "name": "News18 Kannada Web Stories",
+    "category": "Entertainment",
+    "language": "Kannada",
+    "format": "NEWS18",
+    "viaProxy": true,
+    "endpoint": "https://api-lomaka.news18.com/nodeapi/v1/kan/get-webstories-list?count=10"
+  },
+  {
+    "index": 60,
+    "id": "149",
+    "name": "News18 Kannada Jobs",
+    "category": "General",
+    "language": "Kannada",
+    "format": "NEWS18",
+    "viaProxy": true,
+    "endpoint": "https://api-lomaka.news18.com/nodeapi/v1/kan/get-article-list?count=10&fields=story_id%2Cheadline%2Cimages%2Cimages_all_sizes%2Cgif_n18_images%2Cdisplay_headline%2Cdisplay%2Cweburl_r%2Cintro%2Cpost_type%2Clocal18_video%2Ccategories%2Cff_source%2Chas_video%2Ccreated_at%2Cupdated_at&filter=%7B%22categories.slug%22%3A%22jobs%22%2C%22not%22%3A%7B%22app_only%22%3A1%7D%7D"
+  },
+  {
+    "index": 61,
+    "id": "150",
+    "name": "News18 Kannada Videos",
+    "category": "General",
+    "language": "Kannada",
+    "format": "NEWS18",
+    "viaProxy": true,
+    "endpoint": "https://api-lomaka.news18.com/nodeapi/v1/kan/get-article-list?count=10&fields=story_id%2Cheadline%2Cimages%2Cimages_all_sizes%2Cgif_n18_images%2Cdisplay_headline%2Cdisplay%2Cweburl_r%2Cintro%2Cpost_type%2Clocal18_video%2Ccategories%2Cff_source%2Chas_video%2Ccreated_at%2Cupdated_at&filter=%7B%22categories.slug%22%3A%22videos%22%2C%22not%22%3A%7B%22app_only%22%3A1%7D%7D"
+  },
+  {
+    "index": 62,
+    "id": "151",
+    "name": "News18 Kannada Explained",
+    "category": "Top Stories",
+    "language": "Kannada",
+    "format": "NEWS18",
+    "viaProxy": true,
+    "endpoint": "https://api-lomaka.news18.com/nodeapi/v1/kan/get-article-list?count=10&fields=story_id%2Cheadline%2Cimages%2Cimages_all_sizes%2Cgif_n18_images%2Cdisplay_headline%2Cdisplay%2Cweburl_r%2Cintro%2Cpost_type%2Clocal18_video%2Ccategories%2Cff_source%2Chas_video%2Ccreated_at%2Cupdated_at&filter=%7B%22categories.slug%22%3A%22explained%22%2C%22not%22%3A%7B%22app_only%22%3A1%7D%7D"
+  },
+  {
+    "index": 63,
+    "id": "152",
+    "name": "News18 Kannada Trending",
+    "category": "Trending",
+    "language": "Kannada",
+    "format": "NEWS18",
+    "viaProxy": true,
+    "endpoint": "https://api-lomaka.news18.com/nodeapi/v1/kan/get-article-list?count=10&fields=story_id%2Cheadline%2Cimages%2Cimages_all_sizes%2Cgif_n18_images%2Cdisplay_headline%2Cdisplay%2Cweburl_r%2Cintro%2Cpost_type%2Clocal18_video%2Ccategories%2Cff_source%2Chas_video%2Ccreated_at%2Cupdated_at&filter=%7B%22categories.slug%22%3A%22trend%22%2C%22not%22%3A%7B%22app_only%22%3A1%7D%7D"
+  },
+  {
+    "index": 64,
+    "id": "153",
+    "name": "News18 Kannada Tech",
+    "category": "Technology",
+    "language": "Kannada",
+    "format": "NEWS18",
+    "viaProxy": true,
+    "endpoint": "https://api-lomaka.news18.com/nodeapi/v1/kan/get-article-list?count=10&fields=story_id%2Cheadline%2Cimages%2Cimages_all_sizes%2Cgif_n18_images%2Cdisplay_headline%2Cdisplay%2Cweburl_r%2Cintro%2Cpost_type%2Clocal18_video%2Ccategories%2Cff_source%2Chas_video%2Ccreated_at%2Cupdated_at&filter=%7B%22categories.slug%22%3A%22tech%22%2C%22not%22%3A%7B%22app_only%22%3A1%7D%7D"
+  },
+  {
+    "index": 65,
+    "id": "154",
+    "name": "News18 Kannada Photogallery",
+    "category": "Entertainment",
+    "language": "Kannada",
+    "format": "NEWS18",
+    "viaProxy": true,
+    "endpoint": "https://api-lomaka.news18.com/nodeapi/v1/kan/get-article-list?count=10&fields=story_id%2Cheadline%2Cimages%2Cimages_all_sizes%2Cgif_n18_images%2Cdisplay_headline%2Cdisplay%2Cweburl_r%2Cintro%2Cpost_type%2Clocal18_video%2Ccategories%2Cff_source%2Chas_video%2Ccreated_at%2Cupdated_at&filter=%7B%22post_type%22%3A%22photogallery%22%2C%22not%22%3A%7B%22app_only%22%3A1%7D%7D"
+  },
+  {
+    "index": 66,
+    "id": "155",
+    "name": "News18 Kannada Live TV",
+    "category": "Top Stories",
+    "language": "Kannada",
+    "format": "NEWS18",
+    "viaProxy": true,
+    "endpoint": "https://api-lomaka.news18.com/nodeapi/v1/kan/get-article-list?count=10&fields=story_id%2Cheadline%2Cimages%2Cimages_all_sizes%2Cgif_n18_images%2Cdisplay_headline%2Cdisplay%2Cweburl_r%2Cintro%2Cpost_type%2Clocal18_video%2Ccategories%2Cff_source%2Chas_video%2Ccreated_at%2Cupdated_at&filter=%7B%22categories.slug%22%3A%22national-international%22%2C%22post_type%22%3A%22videos%22%2C%22not%22%3A%7B%22app_only%22%3A1%7D%7D"
+  },
+  {
+    "index": 67,
+    "id": "ndtv-cricket-commentary",
+    "name": "NDTV Cricket Match Commentary",
+    "category": "Sports",
+    "language": "English",
+    "format": "CRICKET-JSON",
+    "viaProxy": true,
+    "endpoint": "https://sdata.ndtv.com/sportz/cricket/xml/{matchid}_commentary_all_{innings}.json"
+  },
+  {
+    "index": 68,
+    "id": "internal-proxy-api",
+    "name": "Internal CORS Proxy Route",
+    "category": "System",
+    "language": "Internal",
+    "format": "POST-JSON",
+    "viaProxy": false,
+    "endpoint": "/api/proxy"
+  }
+]

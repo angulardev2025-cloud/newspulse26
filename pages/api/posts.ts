@@ -1,5 +1,9 @@
 import { NextApiRequest, NextApiResponse } from 'next';
-import { newsSources, extractDomainBadge } from '../../components/data/newsSources';
+import {
+  readableNewsSources,
+  findNewsSource,
+  extractDomainBadge,
+} from '../../components/data/newsSources';
 import { fetchWordPress } from '../../lib/fetchers/wordpressFetcher';
 import { fetchRest } from '../../lib/fetchers/restFetcher';
 
@@ -18,8 +22,7 @@ function getCachedPosts(key: string): any[] | null {
 }
 
 function setCachedPosts(key: string, data: any[]) {
-  // Cap server cache entries to prevent memory overflow
-  if (postsCache.size > 100) {
+  if (postsCache.size > 120) {
     const oldestKey = postsCache.keys().next().value;
     if (oldestKey) postsCache.delete(oldestKey);
   }
@@ -43,15 +46,43 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     }
   }
 
-  const targetSource = newsSources.find(s => s.id === source);
+  const targetSource = findNewsSource(String(source));
 
   try {
     let posts: any[] = [];
-    
+
     if (targetSource && targetSource.endpoint) {
-      const fetched = targetSource.type === 'wordpress' 
-        ? await fetchWordPress(targetSource.endpoint, pageNum) 
-        : await fetchRest(targetSource.endpoint, pageNum);
+      if (targetSource.format === 'POST-JSON' && targetSource.endpoint === '/api/proxy') {
+        return res.status(200).json([
+          {
+            id: 999001,
+            date: new Date().toISOString(),
+            link: '/api/proxy',
+            title: { rendered: 'Internal CORS Proxy Route Ready' },
+            excerpt: {
+              rendered: 'Endpoint /api/proxy accepts GET ?url=... or POST { "url": "..." } requests.',
+            },
+            content: {
+              rendered: 'Internal proxy route operational.',
+            },
+            customSourceName: targetSource.name,
+            customSourceId: targetSource.id,
+            customCategory: targetSource.category,
+            customDomainBadge: 'INTERNAL',
+          },
+        ]);
+      }
+
+      const fetched =
+        targetSource.type === 'wordpress'
+          ? await fetchWordPress(targetSource.endpoint, pageNum, {
+              format: targetSource.format,
+              skipDelay: false,
+            })
+          : await fetchRest(targetSource.endpoint, pageNum, {
+              format: targetSource.format,
+              skipDelay: false,
+            });
 
       posts = (fetched || []).map((item: any) => ({
         ...item,
@@ -62,17 +93,31 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         customDomainBadge: extractDomainBadge(targetSource.endpoint || item.link),
       }));
     } else {
-      // Aggregate, shuffle & remix from ALL active Coastal & Kannada publisher sources
-      const activeSources = newsSources.filter(s => s.id !== 'all' && s.endpoint);
+      // Aggregate from all unique readable endpoints without duplicate endpoint hits
+      const seenEndpoints = new Set<string>();
+      const activeSources = readableNewsSources.filter((s) => {
+        if (s.id === 'all' || !s.endpoint) return false;
+        if (seenEndpoints.has(s.endpoint)) return false;
+        seenEndpoints.add(s.endpoint);
+        return true;
+      });
+
       let totalFailed = 0;
       let lastErr: any = null;
-      
+
       const results = await Promise.all(
         activeSources.map(async (s) => {
           try {
-            const fetched = s.type === 'wordpress' 
-              ? await fetchWordPress(s.endpoint, pageNum) 
-              : await fetchRest(s.endpoint, pageNum);
+            const fetched =
+              s.type === 'wordpress'
+                ? await fetchWordPress(s.endpoint, pageNum, {
+                    format: s.format,
+                    skipDelay: true,
+                  })
+                : await fetchRest(s.endpoint, pageNum, {
+                    format: s.format,
+                    skipDelay: true,
+                  });
 
             if (!Array.isArray(fetched)) return [];
 
@@ -87,13 +132,11 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           } catch (err: any) {
             totalFailed++;
             lastErr = err;
-            // Gracefully skip single offline endpoint if others succeeded
             return [];
           }
         })
       );
-      
-      // Flatten all returned items, filter non-null entries with dates
+
       const allFetched = results
         .flat()
         .filter((item): item is any => Boolean(item && item.date && item.title?.rendered));
@@ -102,7 +145,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         throw lastErr;
       }
 
-      // Strictly sort by published timestamp (newest first)
       posts = allFetched.sort((a, b) => {
         const timeA = new Date(a.date).getTime() || 0;
         const timeB = new Date(b.date).getTime() || 0;
@@ -110,7 +152,6 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       });
     }
 
-    // Apply search filter if query provided
     if (searchQuery) {
       posts = posts.filter((item) => {
         const titleText = (item.title?.rendered || '').toLowerCase();
@@ -119,42 +160,54 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       });
     }
 
-    // Save to Server Memory Cache
     if (posts.length > 0) {
       setCachedPosts(cacheKey, posts);
     }
-    
+
     res.setHeader('X-Data-Source', 'Live-API');
     return res.status(200).json(posts || []);
   } catch (error: any) {
     const status = error.response?.status || (error.status ? parseInt(error.status, 10) : 500);
-    const statusText = error.response?.statusText || (
-      status === 404 ? 'Not Found' :
-      status === 403 ? 'Forbidden' :
-      status === 401 ? 'Unauthorized' :
-      status === 429 ? 'Too Many Requests' :
-      status === 502 ? 'Bad Gateway' :
-      status === 504 ? 'Gateway Timeout' : 'Internal Server Error'
-    );
-    const message = error.response?.data?.message || error.message || `API fetch failed with HTTP status ${status}.`;
+    const statusText =
+      error.response?.statusText ||
+      (status === 400
+        ? 'Bad Request'
+        : status === 404
+        ? 'Not Found'
+        : status === 403
+        ? 'Forbidden'
+        : status === 401
+        ? 'Unauthorized'
+        : status === 429
+        ? 'Too Many Requests'
+        : status === 502
+        ? 'Bad Gateway'
+        : status === 504
+        ? 'Gateway Timeout'
+        : 'Internal Server Error');
+    const message =
+      error.response?.data?.message ||
+      error.message ||
+      `API fetch failed with HTTP status ${status}.`;
     console.error(`API Fetch Error (${status} - ${statusText}):`, message);
 
-    // Fallback: If live fetch fails, try serving stale server cache if available
     const staleData = postsCache.get(cacheKey)?.data;
     if (staleData && staleData.length > 0) {
       res.setHeader('X-Data-Source', 'Stale-Cache');
       return res.status(200).json(staleData);
     }
 
-    return res.status(status).json({ 
-      error: 'Failed to fetch news', 
-      status, 
+    return res.status(status).json({
+      error: 'Failed to fetch news',
+      status,
       statusText,
       message,
       endpoint: targetSource?.endpoint || `/api/posts?source=${source}&page=${page}`,
       sourceId: String(source),
       timestamp: new Date().toISOString(),
-      details: error.response?.data ? JSON.stringify(error.response.data) : (error.stack || error.message)
+      details: error.response?.data
+        ? JSON.stringify(error.response.data)
+        : error.stack || error.message,
     });
   }
 }
