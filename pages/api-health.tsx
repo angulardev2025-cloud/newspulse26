@@ -5,12 +5,14 @@ import { useRouter } from 'next/router';
 import { 
   newsSources, 
   NewsSource, 
-  extractDomainBadge 
+  extractDomainBadge,
+  getGoogleLogoUrl
 } from '@/components/data/newsSources';
 import { fetchSourceArticles } from '@/lib/fetchers/clientFetcher';
 import { normalizeWpEndpoint, isWordPressPostsEndpoint } from '@/lib/fetchers/wordpressCore';
 import Header from '@/components/header/header';
 import Footer from '@/components/footer/footer';
+import LogoSVG from '@/components/utility/logo';
 import { useTheme } from '@/lib/context/ThemeContext';
 import { useBookmarks } from '@/lib/context/BookmarkContext';
 import { 
@@ -556,18 +558,26 @@ export default function ApiHealthPage() {
                 >
                   {/* Card Header: Publisher & Status */}
                   <div className="flex items-start justify-between gap-3 mb-4">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-serif font-bold text-stone-900 dark:text-stone-100 text-base">
-                          {source.kannadaName}
-                        </span>
-                        <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 border border-stone-200 dark:border-stone-700">
-                          {domainBadge}
+                    <div className="flex items-start gap-2.5 min-w-0">
+                      <LogoSVG
+                        name={source.name}
+                        logo={source.logo}
+                        fallbackLogo={getGoogleLogoUrl(source.name, source.endpoint)}
+                        compact
+                      />
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="font-serif font-bold text-stone-900 dark:text-stone-100 text-base truncate">
+                            {source.kannadaName}
+                          </span>
+                          <span className="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 border border-stone-200 dark:border-stone-700">
+                            {domainBadge}
+                          </span>
+                        </div>
+                        <span className="text-xs text-stone-500 dark:text-stone-400 font-medium">
+                          {source.name} · <span className="text-red-600 font-bold">{source.category}</span>
                         </span>
                       </div>
-                      <span className="text-xs text-stone-500 dark:text-stone-400 font-medium">
-                        {source.name} · <span className="text-red-600 font-bold">{source.category}</span>
-                      </span>
                     </div>
 
                     <button
@@ -761,9 +771,12 @@ export default function ApiHealthPage() {
                           {/* Column 1: Publisher Name */}
                           <td className="py-4 px-6 align-top">
                             <div className="flex items-start gap-3">
-                              <div className="w-9 h-9 rounded-xl bg-stone-100 dark:bg-stone-800 flex items-center justify-center font-bold text-red-600 text-xs shrink-0 border border-stone-200 dark:border-stone-700">
-                                {source.name.substring(0, 2).toUpperCase()}
-                              </div>
+                              <LogoSVG
+                                name={source.name}
+                                logo={source.logo}
+                                fallbackLogo={getGoogleLogoUrl(source.name, source.endpoint)}
+                                compact
+                              />
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center gap-2 flex-wrap">
                                   <span className="font-bold font-serif text-stone-900 dark:text-stone-100 text-sm">

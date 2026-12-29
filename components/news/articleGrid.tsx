@@ -10,9 +10,11 @@ import {
   RefreshCw,
 } from 'lucide-react';
 import { NormalizedArticle, ApiErrorInfo } from '@/components/data/newsTypes';
+import { findNewsSource, getGoogleLogoUrl } from '@/components/data/newsSources';
 import { isSafeHttpUrl } from '@/lib/fetchers/wordpressCore';
 import { articleToWordPressPost } from '@/lib/fetchers/clientFetcher';
 import ApiErrorBanner from '@/components/utility/apiErrorBanner';
+import LogoSVG from '@/components/utility/logo';
 
 interface ArticleGridProps {
   articles: NormalizedArticle[];
@@ -133,8 +135,17 @@ const CompactArticleCard = React.memo(function CompactArticleCard({
 
         {/* Flex-based top overlay row so source badge & #number never collide */}
         <div className="absolute inset-x-0 top-0 p-2.5 flex items-center justify-between gap-2 min-w-0">
-          <span className="min-w-0 truncate px-2 py-0.5 rounded-md bg-black/65 sm:backdrop-blur-sm text-white text-[11px] font-medium">
-            {article.sourceName}
+          <span className="min-w-0 flex items-center gap-1.5 pl-1 pr-2 py-0.5 rounded-md bg-black/65 sm:backdrop-blur-sm text-white text-[11px] font-medium max-w-[80%]">
+            <LogoSVG
+              name={article.sourceName}
+              logo={
+                findNewsSource(article.sourceId)?.logo ||
+                getGoogleLogoUrl(article.sourceName, article.articleUrl)
+              }
+              fallbackLogo={getGoogleLogoUrl(article.sourceName, article.articleUrl)}
+              size="xs"
+            />
+            <span className="truncate">{article.sourceName}</span>
           </span>
           <span className="shrink-0 px-1.5 py-0.5 rounded-md bg-black/65 sm:backdrop-blur-sm text-white/95 text-[11px] font-mono tabular-nums font-medium">
             #{index + 1}

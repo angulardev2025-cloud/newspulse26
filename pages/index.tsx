@@ -7,7 +7,7 @@ import Header from '@/components/header/header';
 import ArticleModal from '@/components/news/articleModal';
 import { useDebounce } from '@/components/utility/useDebounce';
 import { OfflineIndicator } from '@/components/utility/pwaInstall';
-import { readableNewsSources } from '@/components/data/newsSources';
+import { readableNewsSources, getGoogleLogoUrl } from '@/components/data/newsSources';
 import { useNewsFeed } from '@/lib/hooks/useNewsFeed';
 import LogoSVG from '@/components/utility/logo';
 import { Shuffle, ArrowRight, Activity } from 'lucide-react';
@@ -276,7 +276,12 @@ export default function Home() {
                     >
                       <div className="flex items-start justify-between gap-2 w-full">
                         <div className="rounded-xl sm:p-2 sm:bg-stone-50 sm:dark:bg-stone-800/60 group-hover:scale-105 transition-transform duration-200 shrink-0">
-                          <LogoSVG name={source.kannadaName} logo={source.logo} compact />
+                          <LogoSVG
+                            name={source.kannadaName}
+                            logo={source.logo}
+                            fallbackLogo={getGoogleLogoUrl(source.name, source.endpoint)}
+                            compact
+                          />
                         </div>
 
                         <span className="hidden sm:inline-flex items-center justify-center w-8 h-8 rounded-full bg-stone-100 dark:bg-stone-800 text-stone-500 dark:text-stone-400 group-hover:bg-red-600 group-hover:text-white transition-colors">

@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo } from 'react';
 import Link from 'next/link';
-import { NewsSource } from '../data/newsSources';
+import { NewsSource, getGoogleLogoUrl } from '../data/newsSources';
 import LogoSVG from '../utility/logo';
 import { ArrowRight, Shuffle, Activity } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
@@ -45,7 +45,12 @@ const SourceCard = React.forwardRef<HTMLDivElement, SourceCardProps>(({ source, 
               isRemix ? 'sm:bg-white/15' : 'sm:bg-stone-50 sm:dark:bg-stone-800/70'
             }`}
           >
-            <LogoSVG name={source.kannadaName} logo={source.logo} compact />
+            <LogoSVG
+            name={source.kannadaName}
+            logo={source.logo}
+            fallbackLogo={isRemix ? undefined : getGoogleLogoUrl(source.name, source.endpoint)}
+            compact
+          />
           </div>
 
           <span

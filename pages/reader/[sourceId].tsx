@@ -4,13 +4,14 @@ import Head from 'next/head';
 import Link from 'next/link';
 import InshortsFeed from '@/components/news/inshortsFeed';
 import ArticleGrid from '@/components/news/articleGrid';
-import { newsSources, findNewsSource, NewsSource } from '@/components/data/newsSources';
+import { newsSources, findNewsSource, getGoogleLogoUrl, NewsSource } from '@/components/data/newsSources';
 import { useNewsFeed } from '@/lib/hooks/useNewsFeed';
 import { ArrowLeft, LayoutGrid, Smartphone, RefreshCw } from 'lucide-react';
 import { WordPressPost, NormalizedArticle } from '@/components/data/newsTypes';
 import { articleToWordPressPost } from '@/lib/fetchers/clientFetcher';
 import GoogleLoader from '@/components/utility/loader';
 import Header from '@/components/header/header';
+import LogoSVG from '@/components/utility/logo';
 import { useTheme } from '@/lib/context/ThemeContext';
 import { useBookmarks } from '@/lib/context/BookmarkContext';
 
@@ -250,15 +251,31 @@ export default function ReaderPage() {
                   )}
                 </div>
 
-                <h1 className="text-2xl sm:text-3xl font-serif font-bold tracking-tight text-stone-900 dark:text-stone-100 truncate">
-                  {selectedSource?.kannadaName || selectedSource?.sourceName || 'News Reader'}
-                </h1>
-                {selectedSource?.sourceName &&
-                  selectedSource.sourceName !== selectedSource.kannadaName && (
-                    <p className="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mt-0.5 truncate">
-                      {selectedSource.sourceName}
-                    </p>
+                <div className="flex items-center gap-3 min-w-0">
+                  {selectedSource && (
+                    <LogoSVG
+                      name={selectedSource.kannadaName || selectedSource.sourceName}
+                      logo={selectedSource.logo}
+                      fallbackLogo={
+                        selectedSource.id === 'all'
+                          ? undefined
+                          : getGoogleLogoUrl(selectedSource.name, selectedSource.endpoint)
+                      }
+                      compact
+                    />
                   )}
+                  <div className="min-w-0">
+                    <h1 className="text-2xl sm:text-3xl font-serif font-bold tracking-tight text-stone-900 dark:text-stone-100 truncate">
+                      {selectedSource?.kannadaName || selectedSource?.sourceName || 'News Reader'}
+                    </h1>
+                    {selectedSource?.sourceName &&
+                      selectedSource.sourceName !== selectedSource.kannadaName && (
+                        <p className="text-xs sm:text-sm text-stone-500 dark:text-stone-400 mt-0.5 truncate">
+                          {selectedSource.sourceName}
+                        </p>
+                      )}
+                  </div>
+                </div>
               </div>
 
               {/* Layout Toggle + Refresh */}
