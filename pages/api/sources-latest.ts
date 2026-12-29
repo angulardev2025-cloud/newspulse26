@@ -14,11 +14,19 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
             source.type === 'wordpress'
               ? await fetchWordPress(source.endpoint, 1, {
                   format: source.format,
-                  skipDelay: true,
+                  perPage: 10,
+                  sourceId: source.id,
+                  sourceName: source.sourceName || source.name,
+                  language: source.language,
+                  category: source.category,
                 })
               : await fetchRest(source.endpoint, 1, {
                   format: source.format,
-                  skipDelay: true,
+                  perPage: 10,
+                  sourceId: source.id,
+                  sourceName: source.sourceName || source.name,
+                  language: source.language,
+                  category: source.category,
                 });
 
           return {

@@ -77,15 +77,28 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         targetSource.type === 'wordpress'
           ? await fetchWordPress(targetSource.endpoint, pageNum, {
               format: targetSource.format,
-              skipDelay: false,
+              perPage: 10,
+              sourceId: targetSource.id,
+              sourceName: targetSource.sourceName || targetSource.name,
+              language: targetSource.language,
+              category: targetSource.category,
             })
           : await fetchRest(targetSource.endpoint, pageNum, {
               format: targetSource.format,
-              skipDelay: false,
+              perPage: 10,
+              sourceId: targetSource.id,
+              sourceName: targetSource.sourceName || targetSource.name,
+              language: targetSource.language,
+              category: targetSource.category,
             });
 
       posts = (fetched || []).map((item: any) => ({
         ...item,
+        author: item.author || item._embedded?.author?.[0]?.name || 'Staff Reporter',
+        category: item.category || targetSource.category || 'News',
+        sourceId: targetSource.id,
+        sourceName: targetSource.sourceName || targetSource.name,
+        language: targetSource.language,
         customSourceName: targetSource.kannadaName || targetSource.name,
         customSourceId: targetSource.id,
         customSourceLogo: targetSource.logo,
@@ -97,8 +110,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       const seenEndpoints = new Set<string>();
       const activeSources = readableNewsSources.filter((s) => {
         if (s.id === 'all' || !s.endpoint) return false;
-        if (seenEndpoints.has(s.endpoint)) return false;
-        seenEndpoints.add(s.endpoint);
+        const normalizedKey = s.endpoint.toLowerCase();
+        if (seenEndpoints.has(normalizedKey)) return false;
+        seenEndpoints.add(normalizedKey);
         return true;
       });
 
@@ -112,17 +126,30 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
               s.type === 'wordpress'
                 ? await fetchWordPress(s.endpoint, pageNum, {
                     format: s.format,
-                    skipDelay: true,
+                    perPage: 10,
+                    sourceId: s.id,
+                    sourceName: s.sourceName || s.name,
+                    language: s.language,
+                    category: s.category,
                   })
                 : await fetchRest(s.endpoint, pageNum, {
                     format: s.format,
-                    skipDelay: true,
+                    perPage: 10,
+                    sourceId: s.id,
+                    sourceName: s.sourceName || s.name,
+                    language: s.language,
+                    category: s.category,
                   });
 
             if (!Array.isArray(fetched)) return [];
 
             return fetched.map((item: any) => ({
               ...item,
+              author: item.author || item._embedded?.author?.[0]?.name || 'Staff Reporter',
+              category: item.category || s.category || 'News',
+              sourceId: s.id,
+              sourceName: s.sourceName || s.name,
+              language: s.language,
               customSourceName: s.kannadaName || s.name,
               customSourceId: s.id,
               customSourceLogo: s.logo,
@@ -145,11 +172,19 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
         throw lastErr;
       }
 
-      posts = allFetched.sort((a, b) => {
-        const timeA = new Date(a.date).getTime() || 0;
-        const timeB = new Date(b.date).getTime() || 0;
-        return timeB - timeA;
-      });
+      const seenArticles = new Set<string>();
+      posts = allFetched
+        .filter((item) => {
+          const key = item.link && item.link !== '#' ? item.link : `${item.sourceId}:${item.id}`;
+          if (seenArticles.has(key)) return false;
+          seenArticles.add(key);
+          return true;
+        })
+        .sort((a, b) => {
+          const timeA = new Date(a.date).getTime() || 0;
+          const timeB = new Date(b.date).getTime() || 0;
+          return timeB - timeA;
+        });
     }
 
     if (searchQuery) {
@@ -202,12 +237,15 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       status,
       statusText,
       message,
-      endpoint: targetSource?.endpoint || `/api/posts?source=${source}&page=${page}`,
+      endpoint: error.endpoint || targetSource?.endpoint || `/api/posts?source=${source}&page=${page}`,
+      method: error.method || 'GET',
+      contentType: error.contentType || 'application/json',
+      stage: error.stage || 'upstream',
       sourceId: String(source),
       timestamp: new Date().toISOString(),
-      details: error.response?.data
+      details: error.details || (error.response?.data
         ? JSON.stringify(error.response.data)
-        : error.stack || error.message,
+        : error.message),
     });
   }
 }

@@ -334,7 +334,7 @@ export default function InshortsFeed({
   const router = useRouter();
   const [currentIndex, setCurrentIndex] = useState(0);
   const [direction, setDirection] = useState(1);
-  const [copiedId, setCopiedId] = useState<number | null>(null);
+  const [copiedId, setCopiedId] = useState<string | number | null>(null);
   const isWheelingRef = useRef(false);
 
   const activeSourcesCount = newsSources.filter(s => s.id !== 'all' && s.endpoint).length;
@@ -478,10 +478,10 @@ export default function InshortsFeed({
       <AnimatePresence initial={false} custom={direction} mode="popLayout">
         {currentPost && (
           <ArticleCard
-            key={currentPost.id}
+            key={String(currentPost.id)}
             post={currentPost}
             sourceName={sourceName}
-            isSaved={savedPosts.some(s => s.id === currentPost.id)}
+            isSaved={savedPosts.some(s => String(s.id) === String(currentPost.id))}
             onToggleBookmark={() => onToggleBookmark(currentPost)}
             onShare={() => handleShare(currentPost)}
             copied={copiedId === currentPost.id}

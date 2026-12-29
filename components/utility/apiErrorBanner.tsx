@@ -107,6 +107,9 @@ export default function ApiErrorBanner({
     {
       status: errorObj.status,
       statusText: errorObj.statusText || badgeConfig.label,
+      stage: errorObj.stage || 'upstream',
+      method: errorObj.method || 'GET',
+      contentType: errorObj.contentType || 'N/A',
       endpoint: errorObj.endpoint || 'N/A',
       sourceId: errorObj.sourceId || 'N/A',
       sourceName: errorObj.sourceName || 'N/A',
@@ -188,11 +191,28 @@ export default function ApiErrorBanner({
             </div>
 
             <h3 className="text-sm sm:text-base font-serif font-black leading-snug text-stone-900 dark:text-stone-100">
-              {title || 'API Feed Fetch Interrupted'}
+              {title || 'Unable to Connect to Server'}
             </h3>
-            <p className="text-xs text-stone-600 dark:text-stone-300 font-sans mt-0.5 leading-relaxed">
+            <p className="text-xs text-stone-600 dark:text-stone-300 font-sans mt-0.5 leading-relaxed break-words">
               {errorObj.message}
             </p>
+            {(errorObj.stage || errorObj.method || errorObj.contentType) && (
+              <p className="text-[11px] font-mono text-stone-500 dark:text-stone-400 mt-1.5 flex items-center gap-2 flex-wrap">
+                {errorObj.stage && <span>Stage: {errorObj.stage}</span>}
+                {errorObj.method && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span>{errorObj.method}</span>
+                  </>
+                )}
+                {errorObj.contentType && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span className="truncate max-w-[240px]">{errorObj.contentType}</span>
+                  </>
+                )}
+              </p>
+            )}
           </div>
         </div>
 

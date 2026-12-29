@@ -250,7 +250,7 @@ export default function Home() {
                         API Monitor
                       </h3>
                       <p className="hidden sm:block text-xs text-stone-400 mt-1 line-clamp-2 leading-relaxed">
-                        Sequential endpoint probe, HTTP status codes, and AllOrigins proxy links.
+                        Sequential endpoint probe, HTTP status codes, and resilient proxy fallback.
                       </p>
                     </div>
 

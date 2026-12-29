@@ -1,4 +1,7 @@
+export type SourceHealthStatus = 'unknown' | 'working' | 'error' | 'empty';
+
 export type NewsSourceFormat =
+  | 'wp'
   | 'WP'
   | 'RSS'
   | 'QUINTYPE'
@@ -14,6 +17,7 @@ export interface NewsSource {
   id: string;
   aliases?: string[];
   name: string;
+  sourceName: string;
   kannadaName: string;
   endpoint: string;
   description: string;
@@ -21,7 +25,9 @@ export interface NewsSource {
   language: 'kn' | 'en';
   type: 'wordpress' | 'rest';
   format?: NewsSourceFormat;
+  needsProxy: boolean;
   viaProxy?: boolean;
+  health: SourceHealthStatus;
   isUtility?: boolean;
   logo?: string;
 }
@@ -743,63 +749,78 @@ const EXTRA_EXISTING_SOURCES: NewsSource[] = [
   {
     id: 'prajavani',
     name: 'Prajavani',
+    sourceName: 'Prajavani',
     kannadaName: 'ಪ್ರಜಾವಾಣಿ',
     endpoint: 'https://www.prajavani.net/wp-json/wp/v2/posts?_embed',
     description: 'Prajavani Kannada newspaper wire.',
     category: 'Newspaper',
     language: 'kn',
     type: 'wordpress',
-    format: 'WP',
+    format: 'wp',
+    needsProxy: true,
     viaProxy: true,
+    health: 'unknown',
     logo: '/assets/aistudio/images__2__07cf62ef.jpeg',
   },
   {
     id: 'dvgsuddi-com',
     name: 'DVG Suddi',
+    sourceName: 'DVG Suddi',
     kannadaName: 'ಡಿವಿಜಿ ಸುದ್ದಿ',
     endpoint: 'https://dvgsuddi.com/wp-json/wp/v2/posts?_embed',
     description: 'DVG Suddi regional news wire.',
     category: 'Local',
     language: 'kn',
     type: 'wordpress',
-    format: 'WP',
+    format: 'wp',
+    needsProxy: true,
     viaProxy: true,
+    health: 'unknown',
   },
   {
     id: 'kahalenews-com',
     name: 'Kahale News',
+    sourceName: 'Kahale News',
     kannadaName: 'ಕಹಳೆ ನ್ಯೂಸ್',
     endpoint: 'https://kahalenews.com/wp-json/wp/v2/posts?_embed',
     description: 'Kahale News coastal & state coverage.',
     category: 'General',
     language: 'kn',
     type: 'wordpress',
-    format: 'WP',
+    format: 'wp',
+    needsProxy: true,
     viaProxy: true,
+    health: 'unknown',
   },
   {
     id: 'ts2-tech',
     name: 'TS2 Tech',
+    sourceName: 'TS2 Tech',
     kannadaName: 'TS2 Tech',
     endpoint: 'https://ts2.tech/wp-json/wp/v2/posts?_embed',
     description: 'Global technology and AI developments.',
     category: 'Technology',
     language: 'en',
     type: 'wordpress',
-    format: 'WP',
+    format: 'wp',
+    needsProxy: true,
     viaProxy: true,
+    health: 'unknown',
   },
   {
     id: 'api-univest-in',
     name: 'Univest Finance',
+    sourceName: 'Univest Finance',
     kannadaName: 'Univest Finance',
     endpoint: 'https://api.univest.in/wp-json/wp/v2/posts?_embed',
     description: 'Market & financial updates.',
     category: 'Finance',
     language: 'en',
     type: 'wordpress',
-    format: 'WP',
+    format: 'wp',
+    needsProxy: true,
     viaProxy: true,
+    health: 'unknown',
   },
 ];
 
@@ -1028,33 +1049,42 @@ function buildSourcesFromAttached(): NewsSource[] {
   const allWireSource: NewsSource = {
     id: 'all',
     name: 'All Coastal & Kannada Feeds',
+    sourceName: 'All Coastal & Kannada Feeds',
     kannadaName: 'ಎಲ್ಲಾ ಕರಾವಳಿ ಮತ್ತು ಕನ್ನಡ ಸುದ್ದಿ ಮೂಲಗಳು',
     endpoint: '',
     description: 'Combined live wire across all Coastal and Kannada API endpoints.',
     category: 'General',
     language: 'kn',
     type: 'wordpress',
-    format: 'WP',
+    format: 'wp',
+    needsProxy: true,
+    viaProxy: true,
+    health: 'unknown',
     logo: '/assets/aistudio/images_8efc4be7.png',
   };
 
   const mappedAttached: NewsSource[] = ATTACHED_API_ENTRIES.map((entry) => {
     const brand = SOURCE_BRANDING[entry.id] || {};
     const lang: 'kn' | 'en' = entry.language === 'Kannada' ? 'kn' : 'en';
-    const isWp = entry.format === 'WP';
+    const isWp =
+      String(entry.format).toLowerCase() === 'wp' ||
+      /\/wp-json\/wp\/v2\/posts/i.test(entry.endpoint);
 
     return {
       id: entry.id,
       aliases: brand.aliases,
       name: entry.name,
+      sourceName: entry.name,
       kannadaName: brand.kannadaName || entry.name,
       endpoint: entry.endpoint,
       description: brand.description || `${entry.name} (${entry.category}) live news wire.`,
       category: entry.category,
       language: lang,
       type: isWp ? 'wordpress' : 'rest',
-      format: entry.format,
-      viaProxy: entry.viaProxy,
+      format: isWp ? 'wp' : entry.format,
+      needsProxy: entry.id === 'internal-proxy-api' ? false : true,
+      viaProxy: entry.id === 'internal-proxy-api' ? false : true,
+      health: 'unknown',
       isUtility: brand.isUtility || false,
       logo: brand.logo,
     };

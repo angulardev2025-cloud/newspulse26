@@ -2,12 +2,13 @@ import React, { useEffect, useState, useRef, useCallback } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import axios from 'axios';
 import { 
   newsSources, 
   NewsSource, 
   extractDomainBadge 
 } from '@/components/data/newsSources';
+import { fetchSourceArticles } from '@/lib/fetchers/clientFetcher';
+import { normalizeWpEndpoint, isWordPressPostsEndpoint } from '@/lib/fetchers/wordpressCore';
 import Header from '@/components/header/header';
 import Footer from '@/components/footer/footer';
 import { useTheme } from '@/lib/context/ThemeContext';
@@ -85,7 +86,7 @@ export default function ApiHealthPage() {
 
   const buildProxyUrl = useCallback((endpoint: string) => {
     if (!endpoint || endpoint.startsWith('/')) return endpoint;
-    return `https://api.allorigins.win/raw?url=${encodeURIComponent(endpoint)}`;
+    return `/api/proxy?url=${encodeURIComponent(endpoint)}`;
   }, []);
 
   // Initialize test result records
@@ -107,79 +108,83 @@ export default function ApiHealthPage() {
     setTestResults(initialMap);
   }, [testableSources, buildProxyUrl]);
 
-  // Test single endpoint function
+  // Test single endpoint function using POST /api/proxy first + direct browser fallback
   const testSingleEndpoint = useCallback(async (source: NewsSource): Promise<ApiTestResult> => {
     const startTime = performance.now();
-    const proxyUrl = buildProxyUrl(source.endpoint);
+    const normalizedEndpoint = isWordPressPostsEndpoint(source.endpoint)
+      ? normalizeWpEndpoint(source.endpoint, { page: 1, perPage: 10 })
+      : source.endpoint;
+    const proxyUrl = buildProxyUrl(normalizedEndpoint);
     const nowIso = new Date().toISOString();
 
     try {
-      const res = await axios.get('/api/posts', {
-        params: {
-          source: source.id,
-          page: 1,
-          refresh: 'true',
-        },
-        timeout: 12000,
-      });
-
+      const result = await fetchSourceArticles(source, 1, 10);
       const endTime = performance.now();
       const responseTimeMs = Math.round(endTime - startTime);
-      const posts = Array.isArray(res.data) ? res.data : [];
-      const dataSource = (res.headers['x-data-source'] as string) || 'Live-API';
+      const articles = result.articles || [];
+      const dataSource = result.via === 'direct' ? 'Direct-Browser' : 'Server-Proxy';
 
-      if (posts.length > 0) {
-        const firstPost = posts[0];
-        const sampleTitle = firstPost.title?.rendered || firstPost.title || 'Live post fetched';
-
+      if (articles.length > 0) {
         return {
           sourceId: source.id,
-          sourceName: source.name,
+          sourceName: source.sourceName || source.name,
           kannadaName: source.kannadaName,
-          endpoint: source.endpoint,
+          endpoint: normalizedEndpoint,
           proxyUrl,
           category: source.category,
           status: 'success',
           statusCode: 200,
           statusText: 'OK',
           responseTimeMs,
-          itemCount: posts.length,
-          sampleTitle,
-          timestamp: nowIso,
-          dataSource,
-        };
-      } else {
-        return {
-          sourceId: source.id,
-          sourceName: source.name,
-          kannadaName: source.kannadaName,
-          endpoint: source.endpoint,
-          proxyUrl,
-          category: source.category,
-          status: 'error',
-          statusCode: 404,
-          statusText: 'No Stories Returned',
-          responseTimeMs,
-          itemCount: 0,
-          errorMessage: `API endpoint returned 0 stories for ${source.name}.`,
+          itemCount: articles.length,
+          sampleTitle: articles[0].title || 'Live post fetched',
           timestamp: nowIso,
           dataSource,
         };
       }
-    } catch (err: any) {
-      const endTime = performance.now();
-      const responseTimeMs = Math.round(endTime - startTime);
-      const responseData = err.response?.data;
-      const statusCode = responseData?.status || err.response?.status || (err.code === 'ECONNABORTED' ? 504 : 500);
-      const statusText = responseData?.statusText || err.response?.statusText || (statusCode === 404 ? 'Not Found' : statusCode === 403 ? 'Forbidden' : statusCode === 401 ? 'Unauthorized' : statusCode === 502 ? 'Bad Gateway' : statusCode === 504 ? 'Timeout' : 'API Error');
-      const errorMessage = responseData?.message || responseData?.error || err.message || `HTTP ${statusCode} fetch error`;
-      const details = responseData?.details || (responseData ? JSON.stringify(responseData, null, 2) : err.stack || err.message);
 
       return {
         sourceId: source.id,
-        sourceName: source.name,
+        sourceName: source.sourceName || source.name,
         kannadaName: source.kannadaName,
-        endpoint: source.endpoint,
+        endpoint: normalizedEndpoint,
+        proxyUrl,
+        category: source.category,
+        status: 'error',
+        statusCode: 204,
+        statusText: 'Empty Feed',
+        responseTimeMs,
+        itemCount: 0,
+        errorMessage: `API endpoint returned 0 stories for ${source.sourceName || source.name}.`,
+        timestamp: nowIso,
+        dataSource,
+      };
+    } catch (err: any) {
+      const endTime = performance.now();
+      const responseTimeMs = Math.round(endTime - startTime);
+      const statusCode = typeof err?.status === 'number' ? err.status : 502;
+      const statusText =
+        statusCode === 404
+          ? 'Not Found'
+          : statusCode === 403
+          ? 'Forbidden'
+          : statusCode === 401
+          ? 'Unauthorized'
+          : statusCode === 502
+          ? 'Bad Gateway'
+          : statusCode === 504
+          ? 'Timeout'
+          : statusCode === 0
+          ? 'Network / CORS'
+          : 'API Error';
+      const errorMessage = err?.message || `HTTP ${statusCode} fetch error`;
+      const details = err?.details || (err?.toJSON ? JSON.stringify(err.toJSON(), null, 2) : String(err));
+
+      return {
+        sourceId: source.id,
+        sourceName: source.sourceName || source.name,
+        kannadaName: source.kannadaName,
+        endpoint: err?.endpoint || normalizedEndpoint,
         proxyUrl,
         category: source.category,
         status: 'error',
@@ -531,7 +536,7 @@ export default function ApiHealthPage() {
                 sourceName: source.name,
                 kannadaName: source.kannadaName,
                 endpoint: source.endpoint,
-                proxyUrl: `https://api.allorigins.win/raw?url=${encodeURIComponent(source.endpoint)}`,
+                proxyUrl: buildProxyUrl(source.endpoint),
                 category: source.category,
                 status: 'idle',
               };
@@ -634,7 +639,7 @@ export default function ApiHealthPage() {
                   {/* Column 3: Proxy URL */}
                   <div className="mb-3">
                     <span className="text-[10px] font-bold uppercase tracking-wider text-stone-400 block mb-1">
-                      Column 3: AllOrigins Proxy URL
+                      Column 3: Internal Proxy URL
                     </span>
                     <div className="flex items-center gap-2 p-2.5 bg-stone-50 dark:bg-stone-950 rounded-xl border border-stone-200/80 dark:border-stone-800 font-mono text-[11px]">
                       <Server className="w-3.5 h-3.5 text-amber-500 shrink-0" />
@@ -726,7 +731,7 @@ export default function ApiHealthPage() {
                   <tr className="bg-stone-50 dark:bg-stone-800/60 border-b border-stone-200 dark:border-stone-800 text-[11px] font-black uppercase tracking-wider text-stone-500 dark:text-stone-400">
                     <th className="py-4 px-6 min-w-[220px]">Col 1: Publisher Info</th>
                     <th className="py-4 px-6 min-w-[260px]">Col 2: Absolute Direct API URL</th>
-                    <th className="py-4 px-6 min-w-[260px]">Col 3: AllOrigins Proxy URL</th>
+                    <th className="py-4 px-6 min-w-[260px]">Col 3: Internal Proxy Route</th>
                     <th className="py-4 px-6 min-w-[160px]">Col 4: Status Code</th>
                     <th className="py-4 px-6 min-w-[280px]">Col 5: Response Data & Error Log</th>
                     <th className="py-4 px-4 text-right">Action</th>
@@ -739,7 +744,7 @@ export default function ApiHealthPage() {
                       sourceName: source.name,
                       kannadaName: source.kannadaName,
                       endpoint: source.endpoint,
-                      proxyUrl: `https://api.allorigins.win/raw?url=${encodeURIComponent(source.endpoint)}`,
+                      proxyUrl: buildProxyUrl(source.endpoint),
                       category: source.category,
                       status: 'idle',
                     };

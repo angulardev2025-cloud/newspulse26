@@ -1,76 +1,121 @@
 import type { NextApiRequest, NextApiResponse } from 'next';
-import axios from 'axios';
-import https from 'https';
-
-const httpsAgent = new https.Agent({
-  rejectUnauthorized: false,
-  ciphers: 'DEFAULT@SECLEVEL=1:ALL',
-});
-
-function isSafeExternalUrl(rawUrl: string): boolean {
-  try {
-    const parsed = new URL(rawUrl);
-    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false;
-    const host = parsed.hostname.toLowerCase();
-    if (
-      host === 'localhost' ||
-      host === '127.0.0.1' ||
-      host === '0.0.0.0' ||
-      host === '::1' ||
-      host.startsWith('10.') ||
-      host.startsWith('192.168.') ||
-      host.startsWith('169.254.') ||
-      /^172\.(1[6-9]|2\d|3[0-1])\./.test(host)
-    ) {
-      return false;
-    }
-    return true;
-  } catch {
-    return false;
-  }
-}
+import { isSafeExternalUrl, serverProxyFetch } from '@/lib/fetchers/serverProxy';
+import { isWordPressJsonEndpoint, isHtmlPayload } from '@/lib/fetchers/wordpressCore';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
-  const targetUrl =
-    req.method === 'POST'
-      ? (req.body?.url as string)
-      : (req.query?.url as string);
-
-  if (!targetUrl || typeof targetUrl !== 'string') {
+  if (req.method === 'GET' && !req.query?.url) {
     return res.status(200).json({
       status: 'ready',
-      usage: 'POST { "url": "https://..." } or GET ?url=https://...',
+      usage: 'POST /api/proxy with JSON body { "url": "https://..." }',
       timestamp: new Date().toISOString(),
     });
   }
 
-  if (!isSafeExternalUrl(targetUrl)) {
+  if (req.method !== 'POST' && req.method !== 'GET') {
+    res.setHeader('Allow', 'POST, GET');
+    return res.status(405).json({
+      error: 'Method not allowed',
+      message: 'Use POST /api/proxy with { "url": "https://..." }',
+      status: 405,
+    });
+  }
+
+  let rawBody = req.body;
+  if (req.method === 'POST' && typeof rawBody === 'string') {
+    try {
+      rawBody = JSON.parse(rawBody);
+    } catch {
+      return res.status(400).json({
+        error: 'Invalid JSON request body',
+        message: 'Request body must be valid JSON containing { "url": "https://..." }',
+        status: 400,
+      });
+    }
+  }
+
+  const targetUrl =
+    req.method === 'POST'
+      ? (rawBody?.url as unknown)
+      : (req.query?.url as unknown);
+
+  if (!targetUrl || typeof targetUrl !== 'string' || !targetUrl.trim()) {
     return res.status(400).json({
-      error: 'Invalid or restricted target URL',
+      error: 'Missing target URL',
+      message: 'Provide a valid http or https URL in { "url": "..." }',
       status: 400,
     });
   }
 
-  try {
-    const upstream = await axios.get(targetUrl, {
-      httpsAgent,
-      timeout: 8000,
-      headers: {
-        'User-Agent':
-          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36',
-        Accept: 'application/json, application/xml, text/xml, text/plain, */*',
-      },
+  const cleanUrl = targetUrl.trim();
+  if (!isSafeExternalUrl(cleanUrl)) {
+    return res.status(400).json({
+      error: 'Invalid or restricted target URL',
+      message: 'Only public http:// and https:// URLs are permitted.',
+      status: 400,
+      endpoint: cleanUrl,
     });
+  }
 
+  try {
+    const result = await serverProxyFetch(cleanUrl);
+    const isWpJson = isWordPressJsonEndpoint(cleanUrl);
+
+    if (result.cached) {
+      res.setHeader('X-Proxy-Cache', 'HIT');
+    } else {
+      res.setHeader('X-Proxy-Cache', 'MISS');
+    }
     res.setHeader('X-Proxy-Origin', 'internal-api-proxy');
-    return res.status(200).json(upstream.data);
+    if (result.profileUsed) {
+      res.setHeader('X-Proxy-Profile', result.profileUsed);
+    }
+    res.setHeader('Cache-Control', 'no-store');
+
+    if (result.status === 200) {
+      if (isWpJson && isHtmlPayload(result.contentType, result.body)) {
+        return res.status(502).json({
+          error: 'Upstream WordPress endpoint returned an HTML block page',
+          message: 'Upstream WordPress endpoint returned an HTML block page',
+          status: 502,
+          endpoint: cleanUrl,
+          contentType: result.contentType || 'text/html',
+        });
+      }
+
+      const contentType = result.contentType || 'application/json; charset=utf-8';
+      res.setHeader('Content-Type', contentType);
+      return res.status(200).send(result.body);
+    }
+
+    // Reject HTML block pages on /wp-json/ routes with HTTP 502 JSON
+    if (result.error === 'Upstream WordPress endpoint returned an HTML block page') {
+      return res.status(502).json({
+        error: 'Upstream WordPress endpoint returned an HTML block page',
+        message: 'Upstream WordPress endpoint returned an HTML block page',
+        status: 502,
+        endpoint: cleanUrl,
+        contentType: result.contentType || 'text/html',
+        details: result.body.slice(0, 300),
+      });
+    }
+
+    // Forward real upstream error status codes as structured JSON
+    const safeStatus = result.status >= 400 && result.status <= 599 ? result.status : 502;
+    return res.status(safeStatus).json({
+      error: result.error || `Upstream request failed with HTTP ${safeStatus}`,
+      message: result.error || `Upstream endpoint returned HTTP ${safeStatus}`,
+      status: safeStatus,
+      endpoint: cleanUrl,
+      contentType: result.contentType || 'application/json',
+      details: result.body ? result.body.slice(0, 400) : undefined,
+    });
   } catch (err: any) {
-    const status = err.response?.status || 502;
-    return res.status(status).json({
+    return res.status(502).json({
       error: 'Proxy request failed',
-      status,
-      message: err.message || 'Upstream request failed',
-      endpoint: targetUrl,
+      message: err?.message || 'Unexpected error executing proxy request',
+      status: 502,
+      endpoint: cleanUrl,
+      contentType: 'application/json',
     });
   }
 }
