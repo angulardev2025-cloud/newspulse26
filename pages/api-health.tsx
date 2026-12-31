@@ -9,7 +9,7 @@ import {
   getGoogleLogoUrl
 } from '@/components/data/newsSources';
 import { fetchSourceArticles } from '@/lib/fetchers/clientFetcher';
-import { normalizeWpEndpoint, isWordPressPostsEndpoint } from '@/lib/fetchers/wordpressCore';
+import { buildSourceEndpoint } from '@/lib/fetchers/feedParser';
 import Header from '@/components/header/header';
 import Footer from '@/components/footer/footer';
 import LogoSVG from '@/components/utility/logo';
@@ -113,9 +113,7 @@ export default function ApiHealthPage() {
   // Test single endpoint function using POST /api/proxy first + direct browser fallback
   const testSingleEndpoint = useCallback(async (source: NewsSource): Promise<ApiTestResult> => {
     const startTime = performance.now();
-    const normalizedEndpoint = isWordPressPostsEndpoint(source.endpoint)
-      ? normalizeWpEndpoint(source.endpoint, { page: 1, perPage: 10 })
-      : source.endpoint;
+    const normalizedEndpoint = buildSourceEndpoint(source.endpoint, 1, 10, source.format);
     const proxyUrl = buildProxyUrl(normalizedEndpoint);
     const nowIso = new Date().toISOString();
 

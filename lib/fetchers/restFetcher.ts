@@ -1,39 +1,22 @@
-import { NewsSourceFormat } from '@/components/data/newsSources';
-import { normalizeFeedData } from './feedParser';
+import { buildSourceEndpoint, normalizeFeedData } from './feedParser';
 import { serverProxyFetch, isSafeExternalUrl } from './serverProxy';
 import { ApiError } from './wordpressCore';
 import { FetchOptions } from './wordpressFetcher';
-
-function buildRestUrl(endpoint: string, page: number, format?: NewsSourceFormat): string {
-  if (
-    format === 'RSS' ||
-    format === 'NEWS18' ||
-    format === 'CRICKET' ||
-    format === 'UDAYAVANI' ||
-    format === 'UPSTOX' ||
-    format === 'LIQUIDE' ||
-    format === 'QUINTYPE'
-  ) {
-    if (format === 'QUINTYPE' && page > 1) {
-      const separator = endpoint.includes('?') ? '&' : '?';
-      return `${endpoint}${separator}offset=${(page - 1) * 10}&limit=10`;
-    }
-    return endpoint;
-  }
-
-  if (page <= 1) return endpoint;
-  const separator = endpoint.includes('?') ? '&' : '?';
-  return endpoint.includes('page=')
-    ? endpoint.replace(/page=\d+/, `page=${page}`)
-    : `${endpoint}${separator}page=${page}`;
-}
 
 export async function fetchRest(
   endpoint: string,
   page: number,
   options: FetchOptions = {}
 ) {
-  const { format } = options;
+  const {
+    format,
+    perPage = 10,
+    sourceId = 'rest',
+    sourceName = 'News Feed',
+    language = 'en',
+    category = 'News',
+    timeoutMs,
+  } = options;
 
   if (endpoint.includes('{') && endpoint.includes('}')) {
     throw new ApiError({
@@ -45,7 +28,7 @@ export async function fetchRest(
     });
   }
 
-  const url = buildRestUrl(endpoint, page, format);
+  const url = buildSourceEndpoint(endpoint, page, perPage, format);
   if (!isSafeExternalUrl(url)) {
     throw new ApiError({
       message: 'Invalid or restricted REST endpoint URL',
@@ -56,7 +39,7 @@ export async function fetchRest(
     });
   }
 
-  const result = await serverProxyFetch(url);
+  const result = await serverProxyFetch(url, timeoutMs ? { timeoutMs } : undefined);
   if (result.status !== 200) {
     throw new ApiError({
       message: result.error || `Upstream REST endpoint returned HTTP ${result.status}`,
@@ -69,5 +52,13 @@ export async function fetchRest(
     });
   }
 
-  return normalizeFeedData(result.body, url, format);
+  const posts = normalizeFeedData(result.body, url, format);
+  return posts.map((post) => ({
+    ...post,
+    author: post.author || post._embedded?.author?.[0]?.name || 'Staff Reporter',
+    category: post.category || category || 'News',
+    sourceId,
+    sourceName,
+    language,
+  }));
 }

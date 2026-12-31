@@ -73,7 +73,7 @@ export const ATTACHED_API_ENTRIES: AttachedApiEntry[] = [
     language: 'English',
     format: 'LIQUIDE',
     viaProxy: true,
-    endpoint: 'https://api.v2.liquide.life/api/news',
+    endpoint: 'https://api.v2.liquide.life/api/news?page=1&limit=10',
   },
   {
     index: 4,

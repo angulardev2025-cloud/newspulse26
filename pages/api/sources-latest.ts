@@ -5,10 +5,25 @@ import { fetchRest } from '../../lib/fetchers/restFetcher';
 
 export default async function handler(req: NextApiRequest, res: NextApiResponse) {
   try {
-    const activeSources = readableNewsSources.filter((s) => s.id !== 'all' && s.endpoint);
+    const seenEndpoints = new Set<string>();
+    const activeSources = readableNewsSources.filter((s) => {
+      if (s.id === 'all' || !s.endpoint) return false;
+      if (s.endpoint.includes('{') && s.endpoint.includes('}')) return false;
+      const key = s.endpoint.toLowerCase();
+      if (seenEndpoints.has(key)) return false;
+      seenEndpoints.add(key);
+      return true;
+    });
 
-    const latestPosts = await Promise.all(
-      activeSources.map(async (source) => {
+    const latestPosts: Array<{ sourceId: string; latestPost: any | null }> = [];
+    const MAX_CONCURRENCY = 12;
+    const PER_SOURCE_TIMEOUT_MS = 6000;
+    const deadlineAt = Date.now() + 16000;
+    let nextIdx = 0;
+
+    const workers = Array.from({ length: Math.min(MAX_CONCURRENCY, activeSources.length) }, async () => {
+      while (nextIdx < activeSources.length && Date.now() < deadlineAt) {
+        const source = activeSources[nextIdx++];
         try {
           const posts =
             source.type === 'wordpress'
@@ -19,6 +34,7 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
                   sourceName: source.sourceName || source.name,
                   language: source.language,
                   category: source.category,
+                  timeoutMs: PER_SOURCE_TIMEOUT_MS,
                 })
               : await fetchRest(source.endpoint, 1, {
                   format: source.format,
@@ -27,21 +43,24 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
                   sourceName: source.sourceName || source.name,
                   language: source.language,
                   category: source.category,
+                  timeoutMs: PER_SOURCE_TIMEOUT_MS,
                 });
 
-          return {
+          latestPosts.push({
             sourceId: source.id,
             latestPost: posts.length > 0 ? posts[0] : null,
-          };
+          });
         } catch (error: any) {
           console.error(`Fetch failed for ${source.id}: ${error.message}`);
-          return {
+          latestPosts.push({
             sourceId: source.id,
             latestPost: null,
-          };
+          });
         }
-      })
-    );
+      }
+    });
+
+    await Promise.all(workers);
 
     return res.status(200).json(latestPosts);
   } catch (error: any) {

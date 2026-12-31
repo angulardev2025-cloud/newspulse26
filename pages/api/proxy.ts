@@ -72,10 +72,13 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     res.setHeader('Cache-Control', 'no-store');
 
     if (result.status === 200) {
-      if (isWpJson && isHtmlPayload(result.contentType, result.body)) {
+      if (isHtmlPayload(result.contentType, result.body)) {
+        const msg = isWpJson
+          ? 'Upstream WordPress endpoint returned an HTML block page'
+          : 'Upstream API endpoint returned an HTML block page';
         return res.status(502).json({
-          error: 'Upstream WordPress endpoint returned an HTML block page',
-          message: 'Upstream WordPress endpoint returned an HTML block page',
+          error: msg,
+          message: msg,
           status: 502,
           endpoint: cleanUrl,
           contentType: result.contentType || 'text/html',
@@ -87,11 +90,14 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       return res.status(200).send(result.body);
     }
 
-    // Reject HTML block pages on /wp-json/ routes with HTTP 502 JSON
-    if (result.error === 'Upstream WordPress endpoint returned an HTML block page') {
+    // Reject HTML block pages on upstream routes with HTTP 502 JSON
+    if (
+      result.error === 'Upstream WordPress endpoint returned an HTML block page' ||
+      result.error === 'Upstream API endpoint returned an HTML block page'
+    ) {
       return res.status(502).json({
-        error: 'Upstream WordPress endpoint returned an HTML block page',
-        message: 'Upstream WordPress endpoint returned an HTML block page',
+        error: result.error,
+        message: result.error,
         status: 502,
         endpoint: cleanUrl,
         contentType: result.contentType || 'text/html',

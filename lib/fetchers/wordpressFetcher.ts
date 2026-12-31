@@ -16,6 +16,7 @@ export interface FetchOptions {
   language?: string;
   category?: string;
   skipDelay?: boolean;
+  timeoutMs?: number;
 }
 
 export async function fetchWordPress(
@@ -29,6 +30,7 @@ export async function fetchWordPress(
     sourceName = 'WordPress',
     language = 'kn',
     category = 'News',
+    timeoutMs,
   } = options;
 
   const finalUrl = normalizeWpEndpoint(endpoint, { page, perPage });
@@ -42,7 +44,7 @@ export async function fetchWordPress(
     });
   }
 
-  const result = await serverProxyFetch(finalUrl);
+  const result = await serverProxyFetch(finalUrl, timeoutMs ? { timeoutMs } : undefined);
 
   if (result.status !== 200) {
     throw new ApiError({

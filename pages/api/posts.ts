@@ -110,40 +110,63 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
       const seenEndpoints = new Set<string>();
       const activeSources = readableNewsSources.filter((s) => {
         if (s.id === 'all' || !s.endpoint) return false;
+        if (s.endpoint.includes('{') && s.endpoint.includes('}')) return false;
         const normalizedKey = s.endpoint.toLowerCase();
         if (seenEndpoints.has(normalizedKey)) return false;
         seenEndpoints.add(normalizedKey);
         return true;
       });
 
+      const PER_SOURCE_TIMEOUT_MS = 6000;
+      const PER_SOURCE_DEADLINE_MS = 7000;
+      const OVERALL_DEADLINE_MS = 16000;
+      const MAX_CONCURRENCY = 12;
+
+      const deadlineAt = Date.now() + OVERALL_DEADLINE_MS;
+      const allFetched: any[] = [];
       let totalFailed = 0;
+      let totalAttempted = 0;
       let lastErr: any = null;
+      let nextIdx = 0;
 
-      const results = await Promise.all(
-        activeSources.map(async (s) => {
-          try {
-            const fetched =
-              s.type === 'wordpress'
-                ? await fetchWordPress(s.endpoint, pageNum, {
-                    format: s.format,
-                    perPage: 10,
-                    sourceId: s.id,
-                    sourceName: s.sourceName || s.name,
-                    language: s.language,
-                    category: s.category,
-                  })
-                : await fetchRest(s.endpoint, pageNum, {
-                    format: s.format,
-                    perPage: 10,
-                    sourceId: s.id,
-                    sourceName: s.sourceName || s.name,
-                    language: s.language,
-                    category: s.category,
-                  });
+      const runSource = async (s: (typeof activeSources)[number]) => {
+        totalAttempted++;
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        try {
+          const fetchPromise =
+            s.type === 'wordpress'
+              ? fetchWordPress(s.endpoint, pageNum, {
+                  format: s.format,
+                  perPage: 10,
+                  sourceId: s.id,
+                  sourceName: s.sourceName || s.name,
+                  language: s.language,
+                  category: s.category,
+                  timeoutMs: PER_SOURCE_TIMEOUT_MS,
+                })
+              : fetchRest(s.endpoint, pageNum, {
+                  format: s.format,
+                  perPage: 10,
+                  sourceId: s.id,
+                  sourceName: s.sourceName || s.name,
+                  language: s.language,
+                  category: s.category,
+                  timeoutMs: PER_SOURCE_TIMEOUT_MS,
+                });
 
-            if (!Array.isArray(fetched)) return [];
+          const timeoutPromise = new Promise<never>((_, reject) => {
+            timer = setTimeout(
+              () => reject(new Error(`Source ${s.id} timed out after ${PER_SOURCE_DEADLINE_MS}ms`)),
+              PER_SOURCE_DEADLINE_MS
+            );
+          });
 
-            return fetched.map((item: any) => ({
+          const fetched = await Promise.race([fetchPromise, timeoutPromise]);
+          if (!Array.isArray(fetched)) return;
+
+          for (const item of fetched) {
+            if (!item || !item.date || !item.title?.rendered) continue;
+            allFetched.push({
               ...item,
               author: item.author || item._embedded?.author?.[0]?.name || 'Staff Reporter',
               category: item.category || s.category || 'News',
@@ -155,20 +178,27 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
               customSourceLogo: s.logo,
               customCategory: s.category,
               customDomainBadge: extractDomainBadge(s.endpoint || item.link),
-            }));
-          } catch (err: any) {
-            totalFailed++;
-            lastErr = err;
-            return [];
+            });
           }
-        })
-      );
+        } catch (err: any) {
+          totalFailed++;
+          lastErr = err;
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
+      };
 
-      const allFetched = results
-        .flat()
-        .filter((item): item is any => Boolean(item && item.date && item.title?.rendered));
+      const workerCount = Math.min(MAX_CONCURRENCY, activeSources.length);
+      const workers = Array.from({ length: workerCount }, async () => {
+        while (nextIdx < activeSources.length && Date.now() < deadlineAt) {
+          const current = activeSources[nextIdx++];
+          await runSource(current);
+        }
+      });
 
-      if (allFetched.length === 0 && totalFailed === activeSources.length && lastErr) {
+      await Promise.all(workers);
+
+      if (allFetched.length === 0 && totalAttempted > 0 && totalFailed === totalAttempted && lastErr) {
         throw lastErr;
       }
 
