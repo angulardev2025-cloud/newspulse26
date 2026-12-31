@@ -114,14 +114,17 @@ export default function Home() {
           ]}
         />
 
-        <main className="w-full max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-10 flex-1 block text-left items-stretch">
+        <main className="w-full max-w-6xl mx-auto px-3 sm:px-6 lg:px-8 pt-6 sm:pt-10 pb-16 sm:pb-16 flex-1 block text-left items-stretch">
           {/* Editorial Masthead */}
           <section className="text-center max-w-3xl mx-auto mb-6 sm:mb-10">
             <p className="text-[11px] sm:text-xs font-medium uppercase tracking-widest text-stone-500 dark:text-stone-400 mb-2">
               Coastal Karnataka · Kannada & Market Wire
             </p>
-            <h1 className="text-4xl sm:text-6xl font-serif font-black tracking-tight text-stone-900 dark:text-stone-100 text-balance">
-              ಸುದ್ದಿ ಪಲ್ಸ್
+            <h1 className="inline-flex items-start justify-center gap-2 text-4xl sm:text-6xl font-serif font-black tracking-tight text-stone-900 dark:text-stone-100 text-balance">
+              <span>ಸುದ್ದಿ ಪಲ್ಸ್</span>
+              <span className="mt-1 sm:mt-2 px-1.5 sm:px-2 py-0.5 text-[10px] sm:text-xs font-mono font-bold uppercase tracking-wider leading-none rounded bg-red-600/10 dark:bg-red-500/15 text-red-700 dark:text-red-400 border border-red-200/80 dark:border-red-500/30">
+                v3
+              </span>
             </h1>
             <p className="text-stone-600 dark:text-stone-400 text-sm sm:text-base mt-2.5 max-w-xl mx-auto leading-relaxed">
               {individualSources.length} curated regional, finance, sports, and tech editions in instant Inshorts cards.
@@ -146,7 +149,7 @@ export default function Home() {
           {viewMode === 'modern' ? (
             <ModernSourceGrid sources={filteredSources} />
           ) : (
-            <div className="space-y-4 sm:space-y-6 pb-10">
+            <div className="space-y-4 sm:space-y-6 pb-4">
               {/* Interactive Filter Controls Bar */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-stone-200/80 dark:border-stone-800">
                 <div className="flex items-center gap-1 overflow-x-auto hide-scrollbar py-0.5">

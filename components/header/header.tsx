@@ -2,7 +2,6 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { Newspaper, Bookmark, Sun, Moon, LayoutGrid, LayoutList, Menu, X, Globe, Sparkles, Monitor, Activity } from 'lucide-react';
 import { PWAInstallButton } from '../utility/pwaInstall';
-import CompactClock from '../utility/clock';
 import Breadcrumbs, { BreadcrumbItem } from '../utility/breadcrumbs';
 import { readableNewsSources } from '../data/newsSources';
 import { useRouter } from 'next/router';
@@ -42,18 +41,20 @@ export default function Header({
       <ReadingProgressBar progress={readingProgress} />
       <header className="w-full border-b border-stone-200 dark:border-stone-800 bg-white/90 dark:bg-stone-900/90 backdrop-blur-md sticky top-0 z-40 transition-colors">
         <div className="flex items-center justify-between gap-3 px-4 sm:px-8 md:px-12 py-2.5 sm:py-3">
-          {/* Zone 1: Brand Wordmark, Clock & Desktop Breadcrumbs */}
-          <div className="flex items-center gap-3 sm:gap-4 overflow-hidden">
+          {/* Zone 1: Brand Wordmark, Version Badge & Desktop Breadcrumbs */}
+          <div className="flex items-center gap-2.5 sm:gap-3.5 overflow-hidden">
             <Link href="/" className="shrink-0 group whitespace-nowrap">
-              <div className="flex items-center gap-2 text-lg sm:text-xl font-serif font-bold tracking-tight text-stone-900 dark:text-stone-100">
+              <div className="flex items-center gap-1.5 sm:gap-2 text-lg sm:text-xl font-serif font-bold tracking-tight text-stone-900 dark:text-stone-100">
                 <Newspaper className="w-5 h-5 sm:w-6 sm:h-6 text-red-600 group-hover:rotate-12 transition-transform" />
                 <span>NewsPulse</span>
+                <span
+                  className="ml-0.5 px-1.5 py-0.5 text-[10px] font-mono font-bold uppercase tracking-wider leading-none rounded bg-red-600/10 dark:bg-red-500/15 text-red-700 dark:text-red-400 border border-red-200/80 dark:border-red-500/30"
+                  aria-label="Version 3"
+                >
+                  v3
+                </span>
               </div>
             </Link>
-
-            <div className="hidden sm:block shrink-0 pl-2">
-              <CompactClock />
-            </div>
 
             {/* Breadcrumbs */}
             {breadcrumbs && breadcrumbs.length > 0 && (

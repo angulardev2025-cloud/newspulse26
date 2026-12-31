@@ -366,7 +366,7 @@ export default function ApiHealthPage() {
         <meta name="description" content="Live endpoint response codes, absolute URLs, proxy URLs, and error logs for 25+ Coastal & Kannada publisher APIs." />
       </Head>
 
-      <div className="min-h-screen bg-[#FBF9F5] dark:bg-stone-950 text-stone-900 dark:text-stone-100 font-sans transition-colors duration-500">
+      <div className="min-h-screen flex flex-col bg-[#FBF9F5] dark:bg-stone-950 text-stone-900 dark:text-stone-100 font-sans transition-colors duration-500">
         <Header
           darkMode={darkMode}
           setDarkMode={setDarkMode}
@@ -380,7 +380,7 @@ export default function ApiHealthPage() {
           ]}
         />
 
-        <main className="max-w-7xl mx-auto px-4 sm:px-6 py-8">
+        <main className="w-full flex-1 max-w-7xl mx-auto px-4 sm:px-6 pt-8 pb-16 block text-left items-stretch">
           {/* Header Dashboard Banner */}
           <div className="bg-white dark:bg-stone-900 rounded-[2.5rem] p-6 sm:p-10 border border-stone-200/80 dark:border-stone-800 shadow-xl mb-8 relative overflow-hidden">
             <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none">

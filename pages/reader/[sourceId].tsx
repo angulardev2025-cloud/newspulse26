@@ -11,6 +11,7 @@ import { WordPressPost, NormalizedArticle } from '@/components/data/newsTypes';
 import { articleToWordPressPost } from '@/lib/fetchers/clientFetcher';
 import GoogleLoader from '@/components/utility/loader';
 import Header from '@/components/header/header';
+import Footer from '@/components/footer/footer';
 import LogoSVG from '@/components/utility/logo';
 import { useTheme } from '@/lib/context/ThemeContext';
 import { useBookmarks } from '@/lib/context/BookmarkContext';
@@ -174,9 +175,9 @@ export default function ReaderPage() {
         />
 
         {readerLayout === 'swipe' ? (
-          <div className="flex-1 relative overflow-hidden">
-            {/* Floating layout switch & home button in swipe mode */}
-            <div className="fixed bottom-safe mb-20 right-4 z-50 flex flex-col gap-2">
+          <div className="flex-1 min-h-0 relative overflow-hidden">
+            {/* Floating layout switch & home button positioned above the sticky footer */}
+            <div className="fixed bottom-16 bottom-safe mb-2 right-4 z-40 flex flex-col gap-2">
               <button
                 type="button"
                 onClick={() => handleLayoutChange('grid')}
@@ -209,7 +210,7 @@ export default function ReaderPage() {
             />
           </div>
         ) : (
-          <main className="w-full max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8 flex-1 block text-left items-stretch">
+          <main className="w-full max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 pt-5 sm:pt-8 pb-16 sm:pb-16 flex-1 block text-left items-stretch">
             {/* Reader Source Header & Controls */}
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 mb-5 border-b border-stone-200 dark:border-stone-800">
               <div className="min-w-0">
@@ -327,6 +328,8 @@ export default function ReaderPage() {
             />
           </main>
         )}
+
+        <Footer />
       </div>
     </>
   );
